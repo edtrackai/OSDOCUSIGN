@@ -41,7 +41,12 @@ it('keeps every confirmed edition of the statements in other languages', () => {
     else expect(stateOf(readFileSync(new URL(name, folder), 'utf8')).confirmed, `${name} says it is confirmed, but its fingerprint is ${edition.fingerprint}`).toBe(false);
   }
   expect(found).toEqual(confirmed);
-  for (const code of languageCodes()) expect(readLanguage(code), code + ' has no complete statements').toBeDefined();
+  for (const code of languageCodes()) {
+    const editions = readdirSync(folder).filter(name => name.startsWith(code + '.')).map(name => readStatements(code, readFileSync(new URL(name, folder), 'utf8')));
+    expect(editions.some(({ faults, missing }) => !faults.length && !missing.length), code + ' has no complete statements').toBe(true);
+    // Nobody has to wait for translators here either: until there is a new edition, the whole page is in English.
+    if (!readLanguage(code)) console.info(code + ' is not in use: its statements were translated from older English words');
+  }
 });
 
 it('gives the words, their version and language, and the English words they are from', () => {
@@ -77,6 +82,18 @@ it('keeps the last confirmed edition in use while somebody works on a new one', 
   const folder = makeFolder({ 'pl.txt': texts('pl'), 'statements/pl.9.txt': statements('pl'), 'statements/pl.10.txt': statements('pl'), 'statements/pl.11.txt': statements('pl', 'draft', 'ź') });
   const version = (drafts: boolean) => readLanguage('pl', folder, drafts)!.statement('ordinary', 'A').version;
   expect([version(false), version(true)]).toEqual(['2026-12-31.v1/pl.10', '2026-12-31.v1/pl.11']);
+});
+
+it('leaves a confirmed edition as it is when the English words get a new version, and does not use it any more', () => {
+  const older = (state: string) => statements('pl', state).replace('English: I confirm that I am', 'English: I hereby confirm that I am'), { fingerprint } = readStatements('pl', older('draft'));
+  const file = older(`confirmed on 2027-01-02 by A, B, fingerprint ${fingerprint}`);
+  expect(readStatements('pl', file)).toMatchObject({ confirmed: true, complete: false, outdated: ['statement.ordinary'], faults: [], fingerprint });
+  expect(readLanguage('pl', makeFolder({ 'pl.txt': texts('pl'), 'statements/pl.1.txt': file }))).toBeUndefined();
+  expect(readStatements('pl', file.replace('ż-pl I confirm that I am', 'ż-pl I Confirm that I am')).confirmed).toBe(false);
+  // Only what stands in the file counts, and not the English words of today.
+  expect(readStatements('pl', 'state: draft\nstatement.name\n  English: x\n  text: y').fingerprint).toBe(createHash('sha256').update('[["statement.name",[["English","x"],["text","y"]]]]').digest('hex'));
+  // Also a change in the English line is a change of the file.
+  expect(readStatements('pl', file.replace('I hereby confirm', 'I confirm')).confirmed).toBe(false);
 });
 
 it.each(['', 'state: ready\n', 'state: confirmed\n', 'state: confirmed by A\n', 'state: confirmed on 2027-01-02\n'])('refuses a file that does not say whether it is confirmed: %j', state => {

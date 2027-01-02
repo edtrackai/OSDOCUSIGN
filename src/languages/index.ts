@@ -52,7 +52,7 @@ export function unwanted(words: string): string | undefined {
   const [sign] = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}\p{Variation_Selector}]/u.exec(words) ?? [];
   if (sign) return 'a sign that nobody can see: U+' + sign.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0');
   if (/[<>]/.test(words)) return 'a sign that is not for texts: < or >';
-  if (/:\/\/|@|\bwww\.|[\p{L}\d-]{2,}\.\p{L}{2,}/iu.test(words)) return 'something like a web or email address, or no space after a full stop';
+  if (/:\/\/|@|\bwww\.|\.\p{L}+\/|[\p{L}\d-]{2,}\.\p{L}{2,}/iu.test(words)) return 'something like a web or email address, or no space after a full stop';
   return words === words.normalize('NFC') ? undefined : 'letters that are put together from several signs';
 }
 /** In another language, this stands with the statements. */
@@ -95,7 +95,9 @@ export function readTranslation(language: string, file: string, from: Texts = en
     if (changed && old.length) outdated.push(name);
     else if (faults.length === before) texts[name] = words;
   }
-  return { texts, faults, outdated, missing: Object.keys(from).filter(name => !Object.hasOwn(entries, name) && !apart.has(name)) };
+  // Everything that stands in the file, also what no longer fits the English words of today.
+  const written = Object.keys(entries).sort().map(name => [name, Object.entries(entries[name]!).sort()] as const);
+  return { texts, faults, written, outdated, missing: Object.keys(from).filter(name => !Object.hasOwn(entries, name) && !apart.has(name)) };
 }
 
 export const english: Texts = readTexts(readFileSync(new URL(`./${ENGLISH}.txt`, import.meta.url), 'utf8'));

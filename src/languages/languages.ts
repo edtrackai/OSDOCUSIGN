@@ -17,10 +17,11 @@ export const englishStatements: Texts = {
 
 /** Reads one edition of the statements in a language. It has the same form as the other translations, but here everything has to be there. */
 export function readStatements(language: string, file: string) {
-  const { texts, faults, missing, outdated } = readTranslation(language, file, englishStatements);
-  const fingerprint = createHash('sha256').update(JSON.stringify(Object.keys(englishStatements).map(name => [name, englishStatements[name], texts[name]]))).digest('hex');
+  const { texts, faults, missing, outdated, written } = readTranslation(language, file, englishStatements);
+  // Only from the file itself, so that a confirmed edition stays as it is when the English words get a new version.
+  const fingerprint = createHash('sha256').update(JSON.stringify(written)).digest('hex');
   const { confirmed, fingerprint: kept } = stateOf(file);
-  return { texts, faults, fingerprint, complete: !faults.length && !missing.length && !outdated.length, confirmed: confirmed && kept === fingerprint };
+  return { texts, faults, missing, outdated, fingerprint, complete: !faults.length && !missing.length && !outdated.length, confirmed: confirmed && kept === fingerprint };
 }
 
 /** The first line says whether people have confirmed a file. A statement has its fingerprint there too, so that no letter changes after that. */

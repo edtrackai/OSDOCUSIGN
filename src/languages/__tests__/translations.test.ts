@@ -51,7 +51,7 @@ it.each([
   ['plural forms without a number', 'a.end\n  English: The end\n  one: a\n  few: b\n  many: c', 'a.end: it has no number, so it has only one form'],
   ['no English words', 'a.end\n  text: Koniec', 'a.end: the English words are missing that it was made from'],
   ['no translation', 'a.end\n  English: The end', 'a.end: the translation is missing'],
-  ...['zajrzyj na https://example.com', 'zajrzyj na example.com', 'zajrzyj na www.example', 'pisz do ada@example'].map(words => ['an address: ' + words, sender('{name}, ' + words), 'a.sender: it has something like a web or email address, or no space after a full stop']),
+  ...['zajrzyj na https://example.com', 'zajrzyj na example.com', 'zajrzyj na www.example', 'zajrzyj na t.me/abc', 'pisz do ada@example'].map(words => ['an address: ' + words, sender('{name}, ' + words), 'a.sender: it has something like a web or email address, or no space after a full stop']),
   ...['\u200B', '\u00AD', '\u202E', '\u2066', '\u200F', '\u0007', '\uFE0F', '\u2060', '\uE000'].map(sign => ['a sign nobody sees: ' + sign.codePointAt(0)!.toString(16), sender('O' + sign + 'd {name}'), 'a.sender: it has a sign that nobody can see: U+' + sign.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')]),
   ['code for a page', sender('<b>Od</b> {name}'), 'a.sender: it has a sign that is not for texts: < or >'],
   ['a letter from two signs', sender('Os\u0301 {name}'), 'a.sender: it has letters that are put together from several signs'],
@@ -63,7 +63,7 @@ it.each([
 });
 
 it('allows what ordinary sentences have', () => {
-  for (const words of ['Od {name}, m.in. teraz. Koniec', 'Kwota 1250.50 „{name}”', 'Od {name}…', 'Plik (PDF): {name}']) expect(polish(sender(words)).faults).toEqual([]);
+  for (const words of ['Od {name}, m.in. teraz. Koniec', 'Od {name} i/lub m.in./np.', 'Kwota 1250.50 „{name}”', 'Od {name}…', 'Plik (PDF): {name}']) expect(polish(sender(words)).faults).toEqual([]);
 });
 
 it.each([['  English: x\n', 'Line 1: These words have no name'], ['a.b\n  English: x\n  English: y', 'Line 3: These words are there twice'], ['a.b\n  English: x\n  English one: y', 'Line 3: These words are there twice'],
