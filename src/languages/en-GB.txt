@@ -409,6 +409,7 @@ asking.can_stay_empty
   text: Can stay empty.
 asking.has_to_be_ticked
   text: Has to be ticked.
+# In a language that writes amounts with a comma, write 1250,50 here. The page then takes both.
 asking.amount_example
   text: For example 1250.50.
 asking.up_to
@@ -480,6 +481,7 @@ refused.answer_missing
   text: {question} has to be filled in
 refused.answer_date
   text: {question}: Give a date that exists, as year, month and day, for example 2027-01-31
+# As above: with a comma, write "digits only and a comma before ..." and 1250,50.
 refused.answer_amount
   text: {question}: Write the amount with digits only and a point before the pennies or cents, for example 1250.50
 refused.answer_total

@@ -25,12 +25,13 @@ const check = (name: string, run: () => Promise<void>, expected?: RegExp) => tes
 
 const box = (x: number, y: number, width: number, height: number) => ({ page: 1, x, y, width, height });
 let count = 0;
-async function invite(language?: string, other = false) {
+async function invite(language?: string, other = false, money = false) {
   const document = await b.client.uploadPdf(b.pdf.buffer, 'agreement.pdf'), email = `person-${++count}@example.com`;
   const { id } = await b.client.createRequest({ documentId: document.id, title: 'Mietvertrag', message: 'Bitte lesen.', senderName: 'Example Ltd', senderConfirmation: { version: SENDER_CONFIRMATION.version, accepted: true, confirmedBy: 'S' },
     signers: [{ key: 'a', name: 'Ada Signer', email, order: 1, ...(language ? { language } : {}) }, ...(other ? [{ key: 'b', name: 'Ben Signer', email: 'other-' + email, order: 2 }] : [])],
     placement: { mode: 'fields', fields: [{ signer: 'a', type: 'signature', ...box(50, 600, 180, 50) }, ...(other ? [{ signer: 'b', type: 'signature' as const, ...box(300, 600, 180, 50) }] : [])],
-      inputs: [{ signer: 'a', key: 'pets', label: 'Haustiere?', kind: 'text', required: true, size: 10.5, boxes: [box(50, 500, 300, 18)] }, { signer: 'a', key: 'rules', label: 'Hausordnung gelesen', kind: 'checkbox', required: true, size: 10.5, boxes: [box(50, 560, 14, 14)] }] } } as never);
+      inputs: [{ signer: 'a', key: 'pets', label: 'Haustiere?', kind: 'text', required: true, size: 10.5, boxes: [box(50, 500, 300, 18)] }, { signer: 'a', key: 'rules', label: 'Hausordnung gelesen', kind: 'checkbox', required: true, size: 10.5, boxes: [box(50, 560, 14, 14)] },
+        ...(money ? [{ signer: 'a', key: 'rent', label: 'Miete', kind: 'money', symbol: '£', required: true, size: 10.5, boxes: [box(50, 530, 120, 18)] }] : [])] } } as never);
   return { id, link: await until(() => b.f.mailbox(email)) };
 }
 async function visit(link: string, { width = 1280, browser = 'en-GB', dark = false } = {}) {
@@ -199,4 +200,26 @@ check('the files can be read in every language too', async () => {
   await files.getByRole('button', { name: /^Download/ }).first().waitFor();
   expect([await spoken(files), calls, (await signer(id)).language]).toEqual(['en-GB', [], 'pl']);
   await files.context().close();
+});
+
+check('an amount with a comma is taken where people write it like that, and nowhere else', async () => {
+  const { id, link } = await invite('pl', false, true), page = await visit(link);
+  await read(page, 'ż-pl '); await fillIn(page, 'ż-pl ');
+  const field = page.getByLabel(/Miete", in £|Miete, in £/), next = page.locator('#sign-requirements'), wrong = page.locator('.ask .issue').filter({ hasText: 'Write the amount' });
+  const type = async (text: string) => { await field.fill(text); await field.press('Tab'); await until(async () => !(await next.textContent())!.includes('Wait until') || undefined); };
+  for (const text of ['1,250', '1.250', '1,250,50', '1250,505', '1.250,50', ',5']) { await type(text); expect([text, await wrong.isVisible(), await field.inputValue()]).toEqual([text, true, text]); }
+  for (const text of ['1250.5', ' 1250,50 ']) { await type(text); expect([text, await wrong.isVisible(), await field.inputValue()]).toEqual([text, false, text]); }
+  // Before signing everybody sees how it will be printed.
+  expect([await page.locator('.ask').filter({ has: field }).textContent(), await page.locator('.printed').textContent()]).toEqual([expect.stringContaining('ż-pl Printed as: £1,250.50'), expect.stringContaining('£1,250.50')]);
+  for (const tick of await page.locator('input[type=checkbox]:visible').all()) await tick.check();
+
+  // In English it goes on as it will be printed, and a comma is refused there.
+  await page.getByRole('button', { name: 'English', exact: true }).click(); await read(page);
+  expect(await field.inputValue()).toBe(' 1250.50 ');
+  await type('1250,50'); expect(await wrong.isVisible()).toBe(true);
+  await type('1250.50');
+  for (const tick of await page.locator('input[type=checkbox]:visible').all()) await tick.check();
+  await page.getByRole('button', { name: 'Sign document' }).click();
+  await until(async () => (await signer(id)).answers?.rent === '1250.50' || undefined);
+  await page.context().close();
 });

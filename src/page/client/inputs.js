@@ -1,4 +1,4 @@
-import { words } from './words.js';
+import { language, words } from './words.js';
 
 // What signers fill in, as both placing pages and the signing page show it.
 export const inputKinds = { checkbox: 'Tick box', text: 'One line of text', lines: 'Text with several lines', date: 'A date', money: 'An amount of money' };
@@ -75,6 +75,11 @@ export function onEveryPage(box, pages, fields, most) {
   return { added, skipped };
 }
 
+/**
+ * The service takes 1250.50 alone. In a language that writes 1250,50 the page turns that comma into a point. Any other
+ * comma or point stays, and is refused: nobody can know whether 1,250 and 1.250 are a thousand or one.
+ */
+export const plainAmount = text => /^\s*\d+,\d{1,2}\s*$/.test(text) && (1.5).toLocaleString(language()).includes(',') ? text.replace(',', '.') : text;
 /** The same count as the service uses for the longest answer. */
 export const answerLength = text => text.trim().normalize('NFC').length;
 /** What somebody else filled in, in quotation marks so that it never looks like a sentence of the page. */

@@ -12,5 +12,6 @@ export function closeBoxes(flat: FlatBox[], asks: Record<string, Ask>): { placem
 export function asksSomething(placement: PlacementInput | Placement | undefined): boolean;
 export function boxName(box: FlatBox, asks: Record<string, Ask>): string;
 export function onEveryPage(box: FlatBox, pages: PageInfo[], fields: FlatBox[], most: number): { added: FlatBox[]; skipped: number[] };
+export function plainAmount(text: string): string;
 export function answerLength(text: string): number;
 export function describeAnswer(answer: string | boolean): string;

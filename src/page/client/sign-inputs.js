@@ -1,5 +1,5 @@
 import { asWritten, element, button, control, goTo } from './dom.js';
-import { answerLength, describeAnswer } from './inputs.js';
+import { answerLength, describeAnswer, plainAmount } from './inputs.js';
 import { errorMessage } from './logic.js';
 import { formIssues } from './form-issues.js';
 import { words } from './words.js';
@@ -26,7 +26,7 @@ export function inputForm(view, call, draft, changed) {
   const rows = [];
   let section, retry, state, lines = [], checkedAs = null, checking = null;
 
-  const answers = () => Object.fromEntries(rows.filter(row => row.input).map(row => [row.input.key, row.value()]));
+  const answers = () => Object.fromEntries(rows.filter(row => row.input).map(row => [row.input.key, row.input.kind === 'money' ? plainAmount(row.value()) : row.value()]));
   const wanted = row => (!row.input || row.input.required) && (row.value() === false || (typeof row.value() === 'string' && !row.value().trim()));
   const initialsRow = () => rows.find(row => !row.input);
   const given = () => ({ ...(inputs.length ? { answers: answers() } : {}), ...(initialsRow() ? { initials: initialsRow().value() } : {}) });
