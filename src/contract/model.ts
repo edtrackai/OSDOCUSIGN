@@ -163,6 +163,16 @@ export const CustomerAccountSchema = z.object({
 });
 export type CustomerAccount = z.infer<typeof CustomerAccountSchema>;
 
+// --- languages of the people who sign -----------------------------------------
+
+/** The code of a language, for example `pl`. English is `en-GB`. */
+export const LanguageSchema = z.string().regex(/^(?:en-GB|[a-z]{2,3})$/, 'Use the code of a language, for example pl, or en-GB for English');
+export const SaveAccountLanguageSchema = z.object({ language: LanguageSchema }).strict();
+export type SaveAccountLanguageInput = z.infer<typeof SaveAccountLanguageSchema>;
+/** `language` is for every new request that does not say another one. `available` has every language that the service has switched on. */
+export const AccountLanguageSchema = z.object({ language: LanguageSchema, available: z.array(LanguageSchema) });
+export type AccountLanguage = z.infer<typeof AccountLanguageSchema>;
+
 // --- logo and colour of an account -------------------------------------------
 
 export const SaveLookSchema = z.object({
@@ -405,8 +415,6 @@ export function signerConsentStatement(signerName: string): string {
 export const ANSWERS_CONSENT_VERSION = '2027-01-02.v2';
 /** One of the two above. In another language it has the language and a number at the end, for example `2026-12-31.v1/pl.1`. */
 const ConsentVersionSchema = z.string().max(64).regex(/^[\w.-]+(?:\/[a-z]{2,3}\.\d{1,6})?$/, 'Use the version from the view');
-/** The code of a language, for example `pl`. English is `en-GB`. */
-export const LanguageSchema = z.string().regex(/^(?:en-GB|[a-z]{2,3})$/, 'Use the code of a language, for example pl, or en-GB for English');
 /** Words that somebody agrees to. In another language than English, with the English wording that they were translated from. */
 export interface AgreedWords { version: string; text: string; language?: string; english?: { version: string; text: string } }
 export function signerConsent(signerName: string, asks: boolean): { version: string; text: string } {
@@ -453,8 +461,12 @@ export const SignerInputSchema = z
     email: z.email().max(254),
     /** Lower signs first. Signers with the same number can sign at the same time. */
     order: z.number().int().min(1).max(LIMITS.signers).default(1),
+    /** The language of the page for signing and of the emails. Without it, the one of the account. The signer can choose another one. */
+    language: LanguageSchema.optional(),
   })
   .strict();
+/** The office screens do not know languages yet, and would lose one without a word. So there it is refused. */
+const OfficeSignerSchema = SignerInputSchema.omit({ language: true });
 export type SignerInput = z.infer<typeof SignerInputSchema>;
 
 /** True or false for a checkbox, and an empty text for what was left empty. */
@@ -693,12 +705,17 @@ const FromTemplateShape = {
   /** Exactly one person for each role. */
   people: z.array(z.object({ role: SignerKeySchema, name: SignerInputSchema.shape.name, email: SignerInputSchema.shape.email }).strict()).min(1).max(LIMITS.signers),
   /** More people than the template has roles. Their keys have to differ from those of the roles. When the template has boxes, this needs `signaturePage`. */
-  extraPeople: z.array(SignerInputSchema).max(LIMITS.signers).default([]),
+  extraPeople: z.array(OfficeSignerSchema).max(LIMITS.signers).default([]),
   /** True leaves the boxes of the template out. Everybody then signs on a page added at the end. */
   signaturePage: z.boolean().default(false),
   /** The texts for the blanks of the template, by key. */
   values: ValuesSchema.optional(),
   senderName: nameSchema,
+};
+/** The same with a language for each person. */
+const FromTemplateWithLanguages = { ...FromTemplateShape,
+  people: z.array(FromTemplateShape.people.element.extend({ language: LanguageSchema.optional() }).strict()).min(1).max(LIMITS.signers),
+  extraPeople: z.array(SignerInputSchema).max(LIMITS.signers).default([]),
 };
 function checkPeople(value: { people: { role: string }[]; extraPeople: { key: string }[] }, ctx: z.RefinementCtx) {
   for (const index of duplicateIndexes(value.people.map((person) => person.role)))
@@ -716,7 +733,7 @@ const TemplateChoiceSchema = z.union([
 export const CreateRequestFromTemplateSchema = z
   .object({
     template: TemplateChoiceSchema,
-    ...FromTemplateShape,
+    ...FromTemplateWithLanguages,
     title: nameSchema.optional(),
     message: textSchema(2000).optional(),
     expiresInDays: ExpiryDaysSchema.optional(),
@@ -794,7 +811,7 @@ const DocumentStartSchema = z
   .object({
     documentId: idSchema('document'),
     title: nameSchema,
-    signers: z.array(SignerInputSchema).min(1).max(LIMITS.signers).optional(),
+    signers: z.array(OfficeSignerSchema).min(1).max(LIMITS.signers).optional(),
     placement: PlacementInputSchema.optional(),
     ...StartShape,
   })
@@ -859,7 +876,7 @@ export const OfficeDraftSchema = z
     title: nameSchema,
     message: textSchema(2000).optional(),
     senderName: nameSchema,
-    signers: z.array(SignerInputSchema).min(1).max(LIMITS.signers),
+    signers: z.array(OfficeSignerSchema).min(1).max(LIMITS.signers),
     expiresInDays: ExpiryDaysSchema.default(LIMITS.expiryDaysDefault),
     /** Without it, a correction keeps what the old draft has. */
     remindEveryDays: RemindDaysSchema.optional(),
@@ -1049,7 +1066,9 @@ export type SignedFile = z.infer<typeof SignedFileSchema>;
 /** A completed request's files are available to the named signer for 90 days after completion. */
 export const FilesViewSchema = z.object({
   title:z.string(), senderName:z.string(), signerName:z.string(), completedAt:IsoInstantSchema, expiresAt:IsoInstantSchema,
-  files:z.array(z.object({file:SignedFileSchema,size:z.number().int().positive(),sha256:Sha256Schema})),look:LookSchema.optional(),
+  files:z.array(z.object({file:SignedFileSchema,size:z.number().int().positive(),sha256:Sha256Schema})),
+  /** The language of this signer. Absent for English. */
+  language:LanguageSchema.optional(),look:LookSchema.optional(),
 });
 export type FilesView = z.infer<typeof FilesViewSchema>;
 
@@ -1121,12 +1140,17 @@ export type EvidenceEvent = z.infer<typeof EvidenceEventSchema>;
 
 // --- what a signer sees and sends --------------------------------------------
 
+export const ChooseLanguageSchema = z.object({ language: LanguageSchema }).strict();
+export type ChooseLanguageInput = z.infer<typeof ChooseLanguageSchema>;
+
 /** Only the newest signing link can read this result, including after it is used or the request ends. */
 export const SigningOutcomeSchema = z.object({
   title:z.string(),senderName:z.string(),signerName:z.string(),signerStatus:SignerStatusSchema,
   signedAt:IsoInstantSchema.nullable(),declinedAt:IsoInstantSchema.nullable(),
   requestStatus:RequestStatusSchema,endedAt:IsoInstantSchema.nullable(),
   completionFailed:z.boolean().describe('True only for a completing request with problem completion_failed or one ended by the operator after failed completion. False otherwise.'),
+  /** The language of this signer. Absent for English. */
+  language:LanguageSchema.optional(),
   look:LookSchema.optional(),
 }).strict();
 export type SigningOutcome = z.infer<typeof SigningOutcomeSchema>;
@@ -1145,6 +1169,17 @@ export const MessageTextSchema = z.object({ name: z.string(), values: z.record(z
 export const AnswersPreviewSchema = z.object({ lines: z.array(AnswerLineSchema), issues: z.array(z.object({ path: z.string(), message: z.string(), text: MessageTextSchema.optional() })) });
 export type AnswersPreview = z.infer<typeof AnswersPreviewSchema>;
 
+/** Everything on the page that depends on its language and is not in the files with the texts. */
+export const AgreedViewSchema = z.object({
+  nameDifferenceStatement: z.string(),
+  /** What the signer agrees to, in the language of the page. */
+  consent: z.object({ version: ConsentVersionSchema, text: z.string() }),
+  /** The language of the page, when it is not English. Send it back with the signature. */
+  language: LanguageSchema.optional(),
+  /** Only with another language: two notes that stand right above what the signer agrees to. */
+  notes: z.object({ notTranslated: z.string(), records: z.string() }).optional(),
+});
+export type AgreedView = z.infer<typeof AgreedViewSchema>;
 export const SigningViewSchema = z.object({
   title: z.string(),
   senderName: z.string(),
@@ -1157,7 +1192,6 @@ export const SigningViewSchema = z.object({
   addsSignaturePage: z.boolean(),
   /** The date a signature made now would print, including the UTC label. */
   printedDate: z.string().endsWith(' UTC', 'The printed date must end in UTC'),
-  nameDifferenceStatement: z.string(),
   /** Every signer, without email addresses or drawn image bytes. */
   signers: z.array(z.object({name:z.string(),order:z.number().int(),status:SignerStatusSchema,signedAt:IsoInstantSchema.nullable(),
     signature:z.object({method:SignatureMethodSchema,typedName:z.string().nullable()}).nullable()})),
@@ -1182,12 +1216,7 @@ export const SigningViewSchema = z.object({
   earlierLines: z.array(AnswerLineSchema).optional(),
   /** Send it back with the signature. It stands for all answers of earlier signers. */
   earlierAnswersSha256: Sha256Schema.optional(),
-  /** What the signer agrees to, in the language of the page. */
-  consent: z.object({ version: ConsentVersionSchema, text: z.string() }),
-  /** The language of the page, when it is not English. Send it back with the signature. */
-  language: LanguageSchema.optional(),
-  /** Only with another language: two notes that stand right above what the signer agrees to. */
-  notes: z.object({ notTranslated: z.string(), records: z.string() }).optional(),
+  ...AgreedViewSchema.shape,
   expiresAt: IsoInstantSchema,
   look: LookSchema.optional(),
 });

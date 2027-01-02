@@ -3,6 +3,7 @@ import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PDFDocument } from 'pdf-lib';
 import { database } from '../store/__tests__/database.js';
+import type { Languages } from '../languages/languages.js';
 import { startService } from '../index.js';
 import { readConfig } from '../config/index.js';
 import { createLogger } from '../config/logger.js';
@@ -32,7 +33,7 @@ export async function until<T>(read: () => Promise<T | undefined> | T | undefine
   throw new Error('Timed out waiting for the service');
 }
 
-export async function integration(overrides: NodeJS.ProcessEnv = {}) {
+export async function integration(overrides: NodeJS.ProcessEnv = {}, languages?: Languages) {
   const db = await database();
   const port = await freePort();
   const url = new URL(db.serviceUrl);
@@ -51,7 +52,7 @@ export async function integration(overrides: NodeJS.ProcessEnv = {}) {
   const services = new Set<Awaited<ReturnType<typeof startService>>>();
   const start = async (runWorker = true, listenPort = port) => {
     const service = await startService({ ...config, port: listenPort }, {
-      runWorker, logger: createLogger(line => {
+      runWorker, languages, logger: createLogger(line => {
         logs.push(line);
         if (process.env.CI_LOG_SERVICE_ERRORS === '1' && JSON.parse(line).level === 'error') console.error(line);
       }),

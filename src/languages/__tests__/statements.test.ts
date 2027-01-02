@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { ANSWERS_CONSENT_VERSION, NAME_DIFFERENCE_VERSION, SENDER_CONFIRMATION, SIGNER_CONSENT_VERSION } from '../../contract/index.js';
 import { readTexts } from '../index.js';
-import { englishStatements, languageCodes, readLanguage, readStatements, stateOf, statementIn } from '../languages.js';
+import { createLanguages, englishStatements, languageCodes, readLanguage, readStatements, stateOf, statementIn } from '../languages.js';
 import { madeLanguages, makeFolder, statements, texts } from './made.js';
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 32);
@@ -98,4 +98,13 @@ it('leaves a confirmed edition as it is when the English words get a new version
 
 it.each(['', 'state: ready\n', 'state: confirmed\n', 'state: confirmed by A\n', 'state: confirmed on 2027-01-02\n'])('refuses a file that does not say whether it is confirmed: %j', state => {
   expect(() => stateOf(state + 'a.b\n  text: state: draft')).toThrow('The state has to begin');
+});
+
+it('leaves a draft out on a real address and says so in the log, and only tries it where the operator sits', () => {
+  const folder = makeFolder({ 'pl.txt': texts('pl', 'draft, written by a machine'), 'statements/pl.1.txt': statements('pl', 'draft'), 'ro.txt': texts('ro'), 'statements/ro.1.txt': statements('ro') }), log: unknown[] = [];
+  const codes = (drafts: boolean) => [...createLanguages(['ro', 'pl'], drafts, { warn: (...line) => { log.push(line); } }, folder).keys()];
+  expect(codes(false)).toEqual(['ro']);
+  expect(log).toEqual([['signing_language_not_confirmed', { kind: 'pl' }]]);
+  expect(codes(true)).toEqual(['ro', 'pl']);
+  expect(log).toHaveLength(1);
 });

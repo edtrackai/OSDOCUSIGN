@@ -53,6 +53,9 @@ export const API_ROUTES = {
   getLook: { method: 'GET', path: '/v1/account/look', scope: 'look:manage', status: 200 },
   saveLook: { method: 'PUT', path: '/v1/account/look', scope: 'look:manage', status: 200 },
   /** Body is the raw picture (`image/png`). */
+  /** The language for the people who sign, in every new request that does not say another one. */
+  getAccountLanguage: { method: 'GET', path: '/v1/account/language', scope: 'look:manage', status: 200 },
+  saveAccountLanguage: { method: 'PUT', path: '/v1/account/language', scope: 'look:manage', status: 200 },
   saveLogo: { method: 'PUT', path: '/v1/account/look/logo', scope: 'look:manage', status: 200 },
   deleteLogo: { method: 'DELETE', path: '/v1/account/look/logo', scope: 'look:manage', status: 204 },
 
@@ -80,6 +83,8 @@ export const LINK_ROUTES = {
   readSigningDocument: { method: 'GET', path: '/link/sign/:requestId/document', status: 200 },
   /** Gives back what would be printed for what the signer typed so far. Saves nothing. */
   previewAnswers: { method: 'POST', path: '/link/sign/:requestId/answers', status: 200 },
+  /** Stores the language that the signer chose, and gives back what they agree to in it. */
+  chooseLanguage: { method: 'PUT', path: '/link/sign/:requestId/language', status: 200 },
   submitSignature: { method: 'POST', path: '/link/sign/:requestId', status: 204 },
   decline: { method: 'POST', path: '/link/sign/:requestId/decline', status: 204 },
   placementLogo: { method: 'GET', path: '/link/place/:requestId/logo', status: 200 },

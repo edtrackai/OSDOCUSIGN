@@ -6,6 +6,7 @@ import { noLanguages, statementIn, type Languages } from '../languages/languages
 import { lookColours } from '../look/colours.js';
 import { logoCid, mailDiagnostic, MailDeliveryError, type CancellableMailer } from '../mail/index.js';
 import {
+  ChooseLanguageSchema, SaveAccountLanguageSchema, type AgreedView,
   EsignError, ID_PREFIX, LIMITS, canBeSeen, SENDER_CONFIRMATION, asksSigners, SavePlacementSchema, PreviewAnswersSchema,
   pageUrl, CreateSignatureRequestSchema, PlacementInputSchema, SubmitSignatureSchema, DeclineSchema,
   VoidRequestSchema, ChangeRemindersSchema, ListRequestsQuerySchema, OfficeDraftSchema, CreateRequestFromTemplateSchema, OfficeTemplateDraftSchema, OfficeSendSchema, DocumentSchema, ProofSchema, ProofPayloadSchema, SignedFileSchema,
@@ -51,6 +52,23 @@ export type AtomicSigningService = Omit<SigningService,'runInviteSigner'|'runRem
 export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,linkKey,baseUrl,accountStorageBytes=5120*1024*1024,accountEmailsPerDay=1000,proofSigner,pdfSigner,languages=noLanguages}: Dependencies): AtomicSigningService {
   /** The language of somebody's page and emails. One that was switched off in the meantime is English again. */
   const languageOf = (s: Signer) => s.language === undefined ? undefined : languages.get(s.language);
+  const keepLanguage=(s:Signer,language:string|undefined)=>{if(language===undefined)delete s.language;else s.language=language;};
+  /** What is stored for a language that somebody asked for: nothing for English. One that is off is refused, because people would get English without a word. */
+  const switchedOn=(language:string,path:string)=>{
+    if(language===ENGLISH)return undefined;
+    if(!languages.has(language))throw new EsignError('invalid_request',{issues:[{path,message:'This language is not switched on. Available: '+[ENGLISH,...languages.keys()].join(', ')}]});
+    return language;
+  };
+  const accountLanguage=async(tx:AccountTx)=>{
+    const {language}=await tx.getAccount();
+    return {language:language!==undefined&&languages.has(language)?language:ENGLISH,available:[ENGLISH,...languages.keys()]};
+  };
+  /** What stands on the page for signing in the language of this signer, with the version that goes back with the signature. */
+  const agreedView=(s:Signer,asks:boolean):AgreedView=>{
+    const language=languageOf(s),{version,text}=statementIn(language,asks?'answers':'ordinary',s.name);
+    return {nameDifferenceStatement:statementIn(language,'name',s.name).text,consent:{version,text},
+      ...(language?{language:language.code,notes:language.notes}:{})};
+  };
   const now = () => clock.now().toISOString();
   const after = (ms: number) => new Date(clock.now().getTime()+ms).toISOString();
   // Every caller goes through these three. For an office sender, somebody else's record does not exist.
@@ -461,7 +479,10 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
     template??=d.filled;
     // Both creation paths take the account reservation before locking the document.
     await assertCapacity(tx,d.presentedBlobKey,input.signers.length);
-    const signers:Signer[]=input.signers.map(s=>({...s,id:ids.next('signer'),status:'waiting',viewedAt:null,signedAt:null,declinedAt:null}));
+    // Settled once: a later change of the default does not touch requests that are there already.
+    const usual=languages.size?(await accountLanguage(tx)).language:ENGLISH;
+    const spoken=input.signers.map(({language},index)=>switchedOn(language??usual,`signers.${index}.language`));
+    const signers:Signer[]=input.signers.map(({language:_language,...s},index)=>({...s,...(spoken[index]===undefined?{}:{language:spoken[index]}),id:ids.next('signer'),status:'waiting',viewedAt:null,signedAt:null,declinedAt:null}));
     const r:StoredRequest={accountId:c.accountId,...(c.person?{owner:personOf(c)}:{}),...(startKey?{startKey}:{}),...(input.remindEveryDays?{remindEveryDays:input.remindEveryDays}:{}),request:{id:ids.next('request'),documentId:d.id,title:input.title,message:input.message??null,
       senderName:input.senderName,status:'draft',signers,placement:{mode:'signature_page'},metadata:input.metadata,...(template?{template}:{}),
       expiresAt:after(input.expiresInDays*86400000),createdAt:now(),sentAt:null,completedAt:null,problem:null,warnings:[...signers.flatMap(s=>{const printed=pdf.formatName(s.name);return pdf.canPrintName(s.name)?[]:[{code:'name_printed_as_codes' as const,signerId:s.id,printed}];}),...codedValues(template?.values)],
@@ -504,7 +525,8 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       if(made.blanks?.length)throw new EsignError('internal_error');
       pdf.layoutValues([],wanted.values??{});
     }else await tx.insertFilledDocument(filled);
-    const signers=[...made.roles.map(({key,order})=>{const {name,email}=people.find(({role})=>role===key)!;return {key,name,email,order};}),...extraPeople];
+    for(const [list,each] of [['people',people],['extraPeople',extraPeople]] as const)each.forEach((person:{language?:string},index)=>{if(person.language!==undefined)switchedOn(person.language,`${list}.${index}.language`);});
+    const signers=[...made.roles.map(({key,order})=>{const {name,email,language}:{name:string;email:string;language?:string}=people.find(({role})=>role===key)!;return {key,name,email,order,language};}),...extraPeople];
     return insertDraft(tx,c,o,{documentId:filled?.document.id??made.documentId,title:title??made.title,message:(message??made.message)||undefined,senderName,signers,
       placement:signaturePage?{mode:'signature_page'}:made.placement,expiresInDays:expiresInDays??made.expiresInDays,remindEveryDays:remindEveryDays===undefined?made.remindEveryDays:remindEveryDays,metadata},statement,filled?.document.filled??from,use);
   };
@@ -664,7 +686,9 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         if(filled){await correctable(tx,old,draft);await tx.insertFilledDocument(filled);}
         // With another PDF it is no longer the template's document.
         const template=filled?.document.filled??(draft.documentId===old.request.documentId?old.request.template:undefined);
-        const r=await insertDraft(tx,c,o,{...draft,remindEveryDays:draft.remindEveryDays===undefined?old.remindEveryDays:draft.remindEveryDays,documentId:filled?.document.id??draft.documentId,placement:await boxesFrom(tx,old,draft),metadata:old.request.metadata},null,template,{...(old.startKey?{startKey:old.startKey}:{}),allowed:draft.documentId===old.request.documentId});
+        // Whoever was in the old draft keeps the language that was settled there.
+        const signers=draft.signers.map(s=>{const before=old.request.signers.find(({key})=>key===s.key);return before?{...s,language:languageOf(before)?.code??ENGLISH}:s;});
+        const r=await insertDraft(tx,c,o,{...draft,signers,remindEveryDays:draft.remindEveryDays===undefined?old.remindEveryDays:draft.remindEveryDays,documentId:filled?.document.id??draft.documentId,placement:await boxesFrom(tx,old,draft),metadata:old.request.metadata},null,template,{...(old.startKey?{startKey:old.startKey}:{}),allowed:draft.documentId===old.request.documentId});
         await terminate(tx,old,'voided',{...actor(c,o),reason:'Replaced by a corrected draft'});
         return officeRequest(c,r);
       };
@@ -757,7 +781,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
     async openFiles(id,t){
       const {r,s,expiresAt}=await filesLink(id,t);
       const files=await Promise.all((['sealed','certificate','proof'] as const).map(async file=>({file,size:(await signedFile(r,file,()=>filesLink(id,t))).size,sha256:required(r.request.hashes[file],'not_ready')})));
-      return {title:r.request.title,senderName:r.request.senderName,signerName:s.name,completedAt:r.request.completedAt!,expiresAt,files};
+      return {title:r.request.title,senderName:r.request.senderName,signerName:s.name,completedAt:r.request.completedAt!,expiresAt,files,...(languageOf(s)?{language:s.language}:{})};
     },
     async readSignedFile(id,t,file){const {r}=await filesLink(id,t);return signedFile(r,parse(SignedFileSchema,file),()=>filesLink(id,t));},
     createPlacementSession: (c,id)=>store.forAccount(c.accountId,async tx=>{
@@ -792,7 +816,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         const ended=['completed','declined','voided','expired'].includes(r.request.status);
         const ending=ended?(await tx.listEvidence(id)).findLast(e=>e.type===r.request.status):undefined;
         return {title:r.request.title,senderName:r.request.senderName,signerName:s.name,signerStatus:s.status,signedAt:s.signedAt,declinedAt:s.declinedAt,
-          requestStatus:r.request.status,endedAt:ending?.occurredAt??null,completionFailed:isCompletionFailed(r.request,ending)};
+          requestStatus:r.request.status,endedAt:ending?.occurredAt??null,completionFailed:isCompletionFailed(r.request,ending),...(languageOf(s)?{language:s.language}:{})};
       });
     },
     openSigning: (id,t,o)=>link(id,t,'sign',async(tx,r,s)=>{
@@ -808,9 +832,8 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       const asks=asksSigners(r.request.placement),{inputs,initialsBoxes}=askedOf(r,s);
       const earlier=asks?earlierAnswers(r,s,await tx.listEvidence(r.request.id)):undefined;
       const before=(person:Signer)=>earlier?.given.find(each=>each.person.id===person.id)?.signature;
-      const language=languageOf(s),{version,text}=statementIn(language,asks?'answers':'ordinary',s.name);
       return {title:r.request.title,senderName:r.request.senderName,message:r.request.message,signerName:s.name,
-        addsSignaturePage:r.request.placement.mode==='signature_page',printedDate,nameDifferenceStatement:statementIn(language,'name',s.name).text,
+        addsSignaturePage:r.request.placement.mode==='signature_page',printedDate,
         signers:r.request.signers.map(person=>{const sig=secret(r,person).signature;return {name:person.name,order:person.order,status:person.status,signedAt:person.signedAt,signature:sig?{method:sig.method,typedName:sig.typedName}:null};}),
         documentSha256:d.presentedSha256,pages:d.pages,fields:r.request.placement.mode==='fields'?r.request.placement.fields.filter(f=>f.signerId===s.id).map(f=>({...f,...(f.type==='name'?{text:formatName(s.name)}:f.type==='date'?{text:printedDate}:{})})):[],
         otherFields:r.request.placement.mode==='fields'?r.request.placement.fields.filter(f=>f.signerId!==s.id).map(f=>{
@@ -826,9 +849,21 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
           })),
           earlierLines:earlier.given.flatMap(each=>pdf.layoutAnswers(each.inputs,each.initialsBoxes,{answers:each.signature.answers,initials:each.signature.initials},false).lines),
           earlierAnswersSha256:earlier.sha256}:{}),
-        consent:{version,text},...(language?{language:language.code,notes:language.notes}:{}),expiresAt:r.request.expiresAt!};
+        ...agreedView(s,asks),expiresAt:r.request.expiresAt!};
     },true),
     readSigningDocument: (id,t,o)=>readLinkDocument(id,t,o),
+    // No event: the choice says nothing about what somebody agrees to, and nobody can fill the evidence with it.
+    chooseLanguage:(id,t,input)=>link(id,t,'sign',async(tx,r,s)=>{
+      const {language}=parse(ChooseLanguageSchema,input);
+      if(language!==(s.language??ENGLISH)){keepLanguage(s,switchedOn(language,'language'));await tx.updateRequest(r);}
+      return agreedView(s,asksSigners(r.request.placement));
+    },true),
+    accountLanguage:c=>store.forAccount(c.accountId,accountLanguage),
+    saveAccountLanguage:(c,input)=>store.forAccount(c.accountId,async tx=>{
+      const {language}=parse(SaveAccountLanguageSchema,input);
+      await tx.saveAccountLanguage(switchedOn(language,'language')??null);
+      return accountLanguage(tx);
+    }),
     previewAnswers:(id,t,input)=>link(id,t,'sign',async(_tx,r,s)=>{
       const {inputs,initialsBoxes}=askedOf(r,s),{lines,issues}=pdf.layoutAnswers(inputs,initialsBoxes,parse(PreviewAnswersSchema,input),false);
       return {lines,issues};
@@ -873,6 +908,8 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         sec.tokenHash=null;
         noReminder(sec);
         s.status='signed';
+        // Later emails and pages follow the language in which the button was pressed.
+        keepLanguage(s,checked.consent.language);
         const fold=(name:string)=>name.normalize('NFKC').toLowerCase().trim().replace(/\s+/gu,' ');
         const differs=sig.method==='typed'&&fold(sig.typedName)!==fold(s.name),{version,language,english}=checked.difference;
         s.signedAt=await evidence(tx,r,'signed',{...o,occurredAt:signedAt,signerId:s.id,signature:{method:sig.method,typedName:sig.method==='typed'?sig.typedName:null,imageSha256:png?hash(png):null,nameDifferenceStatement:differs?checked.difference.text:null,

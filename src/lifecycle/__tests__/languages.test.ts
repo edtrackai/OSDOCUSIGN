@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { databaseUrl } from '../../store/__tests__/database.js';
 import { madeLanguages } from '../../languages/__tests__/made.js';
-import { SIGNER_CONSENT_VERSION, type SubmitSignatureInput } from '../../contract/index.js';
+import { CreateSignatureRequestSchema, SENDER_CONFIRMATION, SIGNER_CONSENT_VERSION, type SubmitSignatureInput } from '../../contract/index.js';
 import { collect, fixture, origin } from './fixture.js';
 
 const languages = madeLanguages('pl', 'ro');
@@ -64,5 +64,56 @@ it.skipIf(!databaseUrl)('is in English again when the language of a signer is sw
     expect([view.language, view.notes, view.consent.version]).toEqual([undefined, undefined, SIGNER_CONSENT_VERSION]);
     await f.service.submitSignature(r.id, t, answer(f, { version: SIGNER_CONSENT_VERSION }), origin);
     expect((await signed(f, r.id))?.statement).toEqual({ ...view.consent, agreedBy: 'Signer 0' });
+  } finally { await f.db.close(); }
+});
+
+/** What the sender asked for, what the customer has as default, and what is then stored. */
+it.skipIf(!databaseUrl).each([[undefined, undefined, undefined], [undefined, 'pl', 'pl'], ['ro', undefined, 'ro'], ['ro', 'pl', 'ro'], ['en-GB', 'pl', undefined], ['en-GB', undefined, undefined]] as const)('the sender says %s and the customer has %s', async (asked, usual, stored) => {
+  const f = await fixture(undefined, undefined, undefined, languages);
+  try {
+    if (usual) await f.service.saveAccountLanguage(f.caller, { language: usual });
+    const input = CreateSignatureRequestSchema.parse({ documentId: f.doc.id, title: 'Agreement', senderName: 'Sender', signers: [{ key: 'one', name: 'Signer 0', email: 'one@example.com', ...(asked ? { language: asked } : {}) }], senderConfirmation: { version: SENDER_CONFIRMATION.version, accepted: true, confirmedBy: 'Sender' } });
+    const made = await f.service.createRequest(f.caller, input, origin);
+    expect([made.signers[0]!.language, 'language' in made.signers[0]!]).toEqual([stored, stored !== undefined]);
+    // A later default is only for later requests.
+    await f.service.saveAccountLanguage(f.caller, { language: usual === 'pl' ? 'en-GB' : 'pl' });
+    await f.invite(); const t = f.token(0);
+    expect((await f.open(made.id, t)).language).toBe(stored);
+    // The signer has the last word, whatever was asked for. No event tells about it.
+    for (const choice of ['pl', 'ro', 'en-GB', 'ro'] as const) {
+      const before = await f.service.listEvidence(f.caller, made.id), words = await f.service.chooseLanguage(made.id, t, { language: choice });
+      expect(words).toMatchObject(choice === 'en-GB' ? { consent: { version: SIGNER_CONSENT_VERSION } } : { language: choice, consent: { version: `2026-12-31.v1/${choice}.1` }, notes: { records: expect.stringMatching(`^ż-${choice} `) } });
+      expect('language' in words).toBe(choice !== 'en-GB');
+      expect(await f.service.listEvidence(f.caller, made.id)).toEqual(before);
+      expect((await f.open(made.id, t)).consent).toEqual(words.consent);
+    }
+    // What counts afterwards is the language of the signature, and then nothing can be chosen any more.
+    await f.service.submitSignature(made.id, t, answer(f, { version: '2026-12-31.v1/pl.1', language: 'pl' }), origin);
+    expect((await f.service.getRequest(f.caller, made.id)).signers[0]!.language).toBe('pl');
+    expect((await f.service.signingOutcome(made.id, t)).language).toBe('pl');
+    await expect(f.service.chooseLanguage(made.id, t, { language: 'ro' })).rejects.toMatchObject({ code: 'link_invalid' });
+  } finally { await f.db.close(); }
+});
+
+it.skipIf(!databaseUrl)('refuses a language that is not switched on, and keeps the default of a customer apart and through a new name', async () => {
+  const f = await fixture(undefined, undefined, undefined, new Map([...languages].slice(0, 1)));
+  try {
+    const off = (path: string) => ({ code: 'invalid_request', issues: [{ path, message: 'This language is not switched on. Available: en-GB, pl' }] });
+    await expect(f.service.saveAccountLanguage(f.caller, { language: 'ro' })).rejects.toMatchObject(off('language'));
+    const input = CreateSignatureRequestSchema.parse({ documentId: f.doc.id, title: 'Agreement', senderName: 'Sender', signers: ['pl', 'ro'].map((language, n) => ({ key: 'k' + n, name: 'Signer', email: 'one@example.com', language })), senderConfirmation: { version: SENDER_CONFIRMATION.version, accepted: true, confirmedBy: 'Sender' } });
+    await expect(f.service.createRequest(f.caller, input, origin)).rejects.toMatchObject(off('signers.1.language'));
+    const r = await f.create([1]); await f.invite();
+    await expect(f.service.chooseLanguage(r.id, f.token(0), { language: 'ro' })).rejects.toMatchObject(off('language'));
+    expect(await f.service.saveAccountLanguage(f.caller, { language: 'pl' })).toEqual({ language: 'pl', available: ['en-GB', 'pl'] });
+    await f.db.store.forAccount(f.caller.accountId, tx => tx.renameAccount('Another name'));
+    expect((await f.service.accountLanguage(f.caller)).language).toBe('pl');
+    expect((await f.service.accountLanguage(f.other)).language).toBe('en-GB');
+    expect(await f.db.store.forAccount(f.caller.accountId, tx => tx.getAccount())).toMatchObject({ name: 'Another name', language: 'pl' });
+    // A default that is no longer switched on counts as English, and nobody is stopped by it.
+    await f.db.store.forAccount(f.caller.accountId, tx => tx.saveAccountLanguage('ro'));
+    expect((await f.service.accountLanguage(f.caller)).language).toBe('en-GB');
+    expect((await f.create([1])).signers[0]).not.toHaveProperty('language');
+    await f.service.saveAccountLanguage(f.caller, { language: 'en-GB' });
+    expect(await f.db.store.forAccount(f.caller.accountId, tx => tx.getAccount())).not.toHaveProperty('language');
   } finally { await f.db.close(); }
 });

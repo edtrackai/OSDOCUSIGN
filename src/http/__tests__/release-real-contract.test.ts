@@ -41,6 +41,8 @@ it.skipIf(!databaseUrl)('all explicit API and link operations have real success 
     const productKey=await service.keys.createKey({accountId:product.id,label:'Product',scopes:['accounts:manage'],expiresAt:null});
     await call('saveAccount',{accountReference:'customer-1'},{name:'Customer Ltd'},productKey.plaintext);
     const document=await call('uploadDocument',{},f.bytes);
+    expect(await call('saveAccountLanguage',{},{language:'en-GB'})).toEqual({language:'en-GB',available:['en-GB']});
+    expect(await call('getAccountLanguage')).toEqual({language:'en-GB',available:['en-GB']});
     await call('saveLook',{},{accentColor:'#FFD400'});
     await call('saveLogo',{},drawPng(50,20,x=>[x,0,0,255]));
     expect(await call('getLook')).toEqual({accentColor:'#ffd400',logo:{width:50,height:20},changedAt:expect.any(String),changedByApiKeyId:expect.any(String)});
@@ -81,6 +83,7 @@ it.skipIf(!databaseUrl)('all explicit API and link operations have real success 
     const view=await call('openSigning',p,undefined,signingToken);
     await call('readSigningDocument',p,undefined,signingToken);
     await call('previewAnswers',p,{},signingToken);
+    await call('chooseLanguage',p,{language:'en-GB'},signingToken);
     await call('submitSignature',p,{signature:{method:'typed',typedName:'Signer'},consent:{version:SIGNER_CONSENT_VERSION,accepted:true},documentSha256:view.documentSha256,printedDate:view.printedDate},signingToken);
     await until(async()=>{const value=await call('getRequest',p);return value.status==='completed'?value:undefined;});
     // After signing, the same page shows what was recorded.

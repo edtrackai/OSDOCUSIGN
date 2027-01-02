@@ -238,6 +238,7 @@ function validBody(name: string, side: Prepared, g?: ReturnType<typeof generator
     case 'savePlacement': return {revision:0,placement:placed};
     case 'replacePlacement': return { placement: placed };
     case 'saveAccount': return { name: 'Customer Ltd' };
+    case 'saveAccountLanguage': case 'chooseLanguage': return { language: g?.pick(['en-GB', 'pl']) ?? 'en-GB' };
     case 'saveLook': return { accentColor: g?.pick(['#0A7D55', null]) ?? '#0A7D55' };
     case 'createOfficeSession': return { person: { id: 'user-1', name: 'Office user', email: 'office@example.com' }, role: 'manager', metadata: { a: 'b' },
       start: g?.chance(0.5) ? { documentId: side.documentId, title: 'Title', message: 'Hello', senderName: 'Sender', expiresInDays: 5, signers: [{ key: 'one', name: 'Signer', email: 'signer@example.com', order: 1 }], placement: { mode: 'fields', fields: [box, initials], inputs } }
@@ -262,7 +263,7 @@ export async function bombard(s: Service, kind: 'api' | 'link', seed: number, co
   const routes = Object.entries(kind === 'api' ? API_ROUTES : LINK_ROUTES).map(([name, route]) => ({ name, method: route.method as string, path: route.path as string }));
   let own = await s.prepare(s.own, 'Own title'), foreign = await s.prepare(s.other, s.marker);
   let sent = 0, started=0;
-  for (const route of routes.filter(r=>['signingOutcome','signingLogo','placementLogo','filesLogo','openSigning','readSigningDocument','openPlacement','readPlacementDocument','savePlacement','keepPlacement','openFiles','readSignedFile','replacePlacement','previewAnswers','submitSignature'].includes(r.name))) {
+  for (const route of routes.filter(r=>['signingOutcome','signingLogo','placementLogo','filesLogo','openSigning','readSigningDocument','openPlacement','readPlacementDocument','savePlacement','keepPlacement','openFiles','readSignedFile','replacePlacement','previewAnswers','chooseLanguage','submitSignature'].includes(r.name))) {
     const placement=route.name==='replacePlacement'||route.path.includes('/place');
     const files=route.path.includes('/files');
     const path=route.path.replace(':requestId',placement?own.draft:files?own.completed:own.sent).replace(':file','proof');
@@ -278,7 +279,7 @@ export async function bombard(s: Service, kind: 'api' | 'link', seed: number, co
       signers:[{key:'one',name:'Signer',email:'void@example.com',order:1}],
       senderConfirmation:{version:SENDER_CONFIRMATION.version,accepted:true,confirmedBy:'Sender'},
     });
-    for(const name of ['createTemplate','listTemplates','getTemplate','createRequestFromTemplate','saveTemplate','archiveTemplate','restoreTemplate','uploadDocument','getDocument','createRequest','listRequests','getRequest','createPlacementSession','sendRequest','resendRequest','changeReminders','voidRequest','listEvidence','readFile','saveAccount','saveLook','saveLogo','getLook','deleteLogo','createOfficeSession','endOfficeSessions','createWebhookEndpoint','listWebhookEndpoints','rotateWebhookSecret','deleteWebhookEndpoint']){
+    for(const name of ['createTemplate','listTemplates','getTemplate','createRequestFromTemplate','saveTemplate','archiveTemplate','restoreTemplate','uploadDocument','getDocument','createRequest','listRequests','getRequest','createPlacementSession','sendRequest','resendRequest','changeReminders','voidRequest','listEvidence','readFile','saveAccount','getAccountLanguage','saveAccountLanguage','saveLook','saveLogo','getLook','deleteLogo','createOfficeSession','endOfficeSessions','createWebhookEndpoint','listWebhookEndpoints','rotateWebhookSecret','deleteWebhookEndpoint']){
       const route=routes.find(r=>r.name===name)!;
       const requestId=name==='voidRequest'?draft.id:name==='readFile'?own.completed:own.draft;
       const path=route.path.replace(':documentId',own.documentId).replace(':requestId',requestId).replace(':file','proof').replace(':endpointId',own.endpoint).replace(':templateId',own.template.id).replace(':accountReference','customer-2');

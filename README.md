@@ -305,6 +305,7 @@ The additional browser-test.mjs journey checks exact PDF mark positions, reading
 | `DATABASE_ALLOW_INSECURE` | false; true explicitly permits remote `sslmode=disable` or `sslmode=no-verify` |
 | `PORT` | 3000 |
 | `ACCOUNT_STORAGE_MB` | 5120 MiB; zero disables the limit |
+| `SIGNING_LANGUAGES` | Empty; languages that people who sign can choose besides English, separated by commas, for example `pl,ro`. See [Languages](#languages) |
 | `ACCOUNT_EMAILS_PER_DAY` | 1000 invitation emails per account per UTC day; zero prevents sending invitations. Reminders use at most half of it |
 
 Invalid required settings fail at startup. Remote SMTP uses TLS with certificate verification (implicit TLS on port 465, STARTTLS otherwise). An unreachable, empty or outdated database fails
@@ -355,6 +356,8 @@ The following are the machine endpoints. Braces mark path parameters.
 | `POST /v1/templates/{templateId}/archive` | templates:write |
 | `POST /v1/templates/{templateId}/restore` | templates:write |
 | `PUT /v1/accounts/{accountReference}` | accounts:manage |
+| `GET /v1/account/language` | look:manage |
+| `PUT /v1/account/language` | look:manage |
 | `GET /v1/account/look` | look:manage |
 | `PUT /v1/account/look` | look:manage |
 | `PUT /v1/account/look/logo` | look:manage |
@@ -370,6 +373,7 @@ The following are the machine endpoints. Braces mark path parameters.
 | `GET /link/sign/{requestId}/logo` | newest signing link (the sender's logo only) |
 | `GET /link/sign/{requestId}` | signing link |
 | `GET /link/sign/{requestId}/document` | signing link |
+| `PUT /link/sign/{requestId}/language` | signing link (stores the language that the signer chose) |
 | `POST /link/sign/{requestId}/answers` | signing link |
 | `POST /link/sign/{requestId}` | signing link |
 | `POST /link/sign/{requestId}/decline` | signing link |
@@ -400,6 +404,18 @@ Without the field nobody is reminded. The office screens suggest every 3 days fo
 - Reminders use at most half of the account's daily email allowance, so the other half is always there for invitations. A reminder waits until the next day begins (midnight UTC) when that half or the whole allowance is used up, or when its address already got 16 emails on that day. The log then has `reminder_waits_for_email_allowance`. When the mail server refuses one, it is tried again a day later, and after further failures at the usual interval.
 - A reminder that the mail server accepted is in the evidence and on the certificate. It can be missing there when somebody sent new links, cancelled, signed last or declined at the moment it was on its way, or when the service stopped at that moment. What is recorded did happen. There is no webhook for it.
 - A mail server can send an email and still fail to say so, or the service can stop at that moment. So each person is tried at most 6 times in total, and never twice on one day.
+
+### Languages
+
+People who sign can read the page and the emails in another language than English, when the operator has switched it on with
+`SIGNING_LANGUAGES`. Without that setting nothing changes. The document, its title, your message and your questions are never translated.
+
+- `signers[].language` when a request is made, for example `"language":"pl"`. With a template, it stands with the person in `people` or `extraPeople`.
+- `PUT /v1/account/language` with `{"language":"pl"}` sets it for every new request that does not say another one. The key needs the scope `look:manage`. `GET /v1/account/language` also lists the languages that are switched on. `en-GB` is English.
+- The signer has the last word and can choose another language on the page. Requests show the one that is in use as `signers[].language`, and nothing for English.
+- A language that is not switched on is refused. When the operator switches one off, its signers see English from then on.
+- The person signs the statement in the language of the page. The evidence and the certificate have exactly those words and, marked as not shown, the English ones that they were translated from. The certificate itself is in English.
+- The office screens are in English, and a person there cannot choose a language for a signer yet. The language of the account counts there too.
 
 ### Logo and colour
 

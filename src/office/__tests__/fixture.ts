@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { integration, until } from '../../__tests__/integration-fixture.js';
+import type { Languages } from '../../languages/languages.js';
 import { OFFICE_ROUTES, SENDER_CONFIRMATION, type ErrorCode, type OfficePerson, type OfficeRequest, type OfficeRouteName } from '../../contract/index.js';
 
 export const confirmation = { version: SENDER_CONFIRMATION.version, accepted: true };
@@ -11,8 +12,8 @@ export const people = {
 };
 
 /** A running service, one account, and people who open the office screens the way a browser does. */
-export async function officeFixture() {
-  const f = await integration();
+export async function officeFixture(languages?: Languages) {
+  const f = await integration({}, languages);
   const service = await f.start();
   const account = await f.account(service);
   const base = f.config.baseUrl;

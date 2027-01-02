@@ -40,3 +40,10 @@ it('rejects missing, empty and malformed required settings, and validates option
   for(const name of ['SMTP_USER','SMTP_PASSWORD'])expect(()=>readConfig({...env,[name]:'set'})).toThrow(name);
   expect(readConfig({...env,SMTP_USER:'',SMTP_PASSWORD:''}).smtp.user).toBe('');
 });
+it('takes only languages that there are files for, and lets drafts be tried on this computer alone',()=>{
+  const env=valid();
+  expect(readConfig(env)).toMatchObject({signingLanguages:[],draftLanguages:true});
+  expect(readConfig({...env,SIGNING_LANGUAGES:' '}).signingLanguages).toEqual([]);
+  expect(readConfig({...env,BASE_URL:'https://signing.example.com',TRUST_PROXY:'false'}).draftLanguages).toBe(false);
+  for(const wrong of ['xx','en-GB','PL','../pl'])expect(()=>readConfig({...env,SIGNING_LANGUAGES:wrong})).toThrow('SIGNING_LANGUAGES must list languages that are there');
+});

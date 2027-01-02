@@ -341,6 +341,9 @@ function accountTx(client: pg.PoolClient, account: string): EmailAccountTx {
     async renameAccount(name){
       await q("UPDATE esign.accounts SET data=jsonb_set(data,'{name}',to_jsonb($2::text)) WHERE id=$1",[account,name]);
     },
+    async saveAccountLanguage(language){
+      await q(language===null?"UPDATE esign.accounts SET data=data-'language' WHERE id=$1":"UPDATE esign.accounts SET data=jsonb_set(data,'{language}',to_jsonb($2::text)) WHERE id=$1",language===null?[account]:[account,language]);
+    },
     async getLook(){
       const row=(await q('SELECT accent_color,logo_width,logo_height,changed_at,changed_by FROM esign.looks WHERE account_id=$1',[account])).rows[0];
       return row?{accentColor:row.accent_color,logo:row.logo_width===null?null:{width:row.logo_width,height:row.logo_height},changedAt:row.changed_at&&new Date(row.changed_at).toISOString(),changedByApiKeyId:row.changed_by}:null;

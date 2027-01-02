@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { ANSWERS_CONSENT_VERSION, NAME_DIFFERENCE_VERSION, nameDifferenceStatement, SIGNER_CONSENT_VERSION, signerConsent, type AgreedWords } from '../contract/index.js';
+import { ANSWERS_CONSENT_VERSION, NAME_DIFFERENCE_VERSION, nameDifferenceStatement, SIGNER_CONSENT_VERSION, signerConsent, type AgreedWords, type Logger } from '../contract/index.js';
 import { english, ENGLISH, headerOf, readTranslation, sayEnglish } from './index.js';
 import { speaker, type Say, type Texts } from './say.mjs';
 
@@ -64,6 +64,15 @@ export function readLanguage(code: string, at = folder, drafts = false): Languag
     notes: { notTranslated: words('note.not_translated'), records: words('note.records') },
     statement: (kind, signerName) => ({ version: `${versions[kind]}/${code}.${used.edition}`, text: words('statement.' + kind, { name: signerName.trim() }), language: code, english: { version: versions[kind], text: speaker(englishStatements, ENGLISH)('statement.' + kind, { name: signerName.trim() }) } }),
   };
+}
+/** The languages that the operator switched on. A draft is left out, and English used instead, except where drafts can be tried. */
+export function createLanguages(codes: readonly string[], drafts: boolean, logger: Pick<Logger, 'warn'>, at = folder): Languages {
+  return new Map(codes.flatMap(code => {
+    const language = readLanguage(code, at, drafts);
+    if (language && (drafts || !language.draft)) return [[code, language]];
+    logger.warn('signing_language_not_confirmed', { kind: code });
+    return [];
+  }));
 }
 /** What a signer agrees to, in one of the languages that are switched on, and otherwise in English. */
 export const statementIn = (language: Language | undefined, kind: StatementKind, signerName: string): AgreedWords => language?.statement(kind, signerName)

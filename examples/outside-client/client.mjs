@@ -71,6 +71,9 @@ export function createClient({ baseUrl, apiKey, account }) {
     restoreTemplate: (id) => call('POST', `/v1/templates/${id}/restore`),
     saveAccount: (reference, name) => call('PUT', `/v1/accounts/${encodeURIComponent(reference)}`, { json: { name } }),
     /** One colour such as `#174a80`, or null to take it away. */
+    getAccountLanguage: () => call('GET', '/v1/account/language'),
+    /** For the people who sign: 'en-GB', or one of `available` in the answer. */
+    saveAccountLanguage: (language) => call('PUT', '/v1/account/language', { json: { language } }),
     saveLook: (accentColor) => call('PUT', '/v1/account/look', { json: { accentColor } }),
     getLook: () => call('GET', '/v1/account/look'),
     /** `png` has the bytes of a PNG picture. */
@@ -127,7 +130,7 @@ export async function signFromLink(link, signature, filledIn = {}) {
         headers: { ...headers, 'content-type': 'application/json' },
         body: JSON.stringify({
           signature: signature ?? { method: 'typed', typedName: view.signerName },
-          consent: { version: view.consent.version, accepted: true },
+          consent: { version: view.consent.version, ...(view.language ? { language: view.language } : {}), accepted: true },
           documentSha256: view.documentSha256, printedDate: view.printedDate,
           ...filledIn, ...(view.earlierAnswersSha256 ? { earlierAnswersSha256: view.earlierAnswersSha256 } : {}),
         }),

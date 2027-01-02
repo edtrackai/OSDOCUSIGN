@@ -3,6 +3,7 @@
  * interfaces only, so parts can be written, tested and replaced on their own.
  */
 import type {
+  AccountLanguage, AgreedView, ChooseLanguageInput, SaveAccountLanguageInput,
   AccountLook,
   ApiScope,
   CreateRequestFromTemplateInput,
@@ -143,6 +144,8 @@ export interface StoredAccount {
   id: string;
   name: string;
   createdAt: string;
+  /** For the people who sign. Absent for English. */
+  language?: string;
 }
 
 export interface StoredApiKey {
@@ -365,6 +368,8 @@ export interface IdempotencyRecord {
 export interface AccountTx {
   getAccount(): Promise<StoredAccount>;
   renameAccount(name: string): Promise<void>;
+  /** Null for English. */
+  saveAccountLanguage(language: string | null): Promise<void>;
   /** Without the picture, which is only read when somebody asks for it. */
   getLook(): Promise<StoredLook | null>;
   saveAccentColor(accentColor: string | null, apiKeyId: string): Promise<void>;
@@ -683,6 +688,9 @@ export interface SigningService {
   /** Hold the last piece while checking the complete document hash. Record release of the complete document for download immediately before yielding that piece, so a fast client can sign after receiving the last byte. This record does not establish receipt or reading. The HTTP caller waits for each write before advancing the iterator and closes it on disconnect. */
   readSigningDocument(requestId: string, token: string, origin: RequestOrigin): Promise<FileDownload>;
   /** Exactly what would be printed for what was typed so far. Saves nothing. */
+  chooseLanguage(requestId: string, token: string, input: ChooseLanguageInput): Promise<AgreedView>;
+  accountLanguage(caller: Caller): Promise<AccountLanguage>;
+  saveAccountLanguage(caller: Caller, input: SaveAccountLanguageInput): Promise<AccountLanguage>;
   previewAnswers(requestId: string, token: string, input: PreviewAnswersInput): Promise<AnswersPreview>;
   submitSignature(requestId: string, token: string, input: SubmitSignatureInput, origin: RequestOrigin): Promise<void>;
   decline(requestId: string, token: string, input: DeclineInput, origin: RequestOrigin): Promise<void>;

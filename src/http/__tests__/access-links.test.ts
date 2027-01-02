@@ -9,6 +9,7 @@ const cases={
   signingLogo:{id:a=>a.active.id,link:a=>a.activeLink,kind:'sign'},
   openSigning:{id:a=>a.active.id,link:a=>a.activeLink,kind:'sign'},
   readSigningDocument:{id:a=>a.active.id,link:a=>a.activeLink,kind:'sign',file:true},
+  chooseLanguage:{id:a=>a.active.id,link:a=>a.activeLink,kind:'sign',body:()=>({language:'en-GB'})},
   submitSignature:{id:a=>a.active.id,link:a=>a.activeLink,kind:'sign',body:a=>({signature:{method:'typed',typedName:a.active.signers[0]!.name},consent:{version:SIGNER_CONSENT_VERSION,accepted:true},documentSha256:a.document.presentedSha256,printedDate:new Date().toISOString().slice(0,10)+' UTC'})},
   previewAnswers:{id:a=>a.active.id,link:a=>a.activeLink,kind:'sign',body:()=>({})},
   decline:{id:a=>a.declined.id,link:a=>a.declineLink,kind:'sign',body:()=>({reason:'Fixture decline'})},
@@ -67,6 +68,7 @@ test.skipIf(!databaseUrl)('every link route restricts tokens to the correct requ
         }
         else if(kind==='signingOutcome')expect(await response.json()).toMatchObject({title:mine.active.title,signerName:mine.active.signers[0]!.name,signerStatus:'invited',completionFailed:false});
         else if(kind==='previewAnswers')expect(await response.json()).toEqual({lines:[],issues:[]});
+        else if(kind==='chooseLanguage')expect((await response.json()).consent.version).toBe(SIGNER_CONSENT_VERSION);
         else if(kind==='openSigning')expect((await response.json()).signerName).toBe(mine.active.signers[0]!.name);
         else if(kind==='openFiles'){
           const first=await response.json();expect(first.signerName).toBe(mine.finished.signers[0]!.name);

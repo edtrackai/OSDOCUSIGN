@@ -31,6 +31,8 @@ const cases={
   restoreTemplate:{path:a=>templatePath(a.template.id)+'/restore'},
   createRequestFromTemplate:{path:()=>'/v1/signature-requests/from-template',body:a=>a.fromTemplate({id:a.template.id}),idempotent:true},
   saveAccount:{path:()=>'/v1/accounts/customer-1',body:a=>({name:'Customer of '+a.accountId})},
+  getAccountLanguage:{path:()=>'/v1/account/language'},
+  saveAccountLanguage:{path:()=>'/v1/account/language',body:()=>({language:'en-GB'})},
   getLook:{path:()=>'/v1/account/look'},
   saveLook:{path:()=>'/v1/account/look',body:a=>({accentColor:a.accentColor})},
   saveLogo:{path:()=>'/v1/account/look/logo',body:a=>a.logo},

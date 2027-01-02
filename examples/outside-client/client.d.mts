@@ -1,4 +1,4 @@
-import type { AccountLook, CreateOfficeSessionInput, CreateRequestFromTemplateInput, CreateSignatureRequestInput, CreateTemplateInput, CustomerAccount, Document, SignatureRequest, SigningView, SigningOutcome, WebhookEvent, WebhookEventType, WebhookEndpoint, EvidenceEvent, Page, RequestFile, SubmitSignatureInput, PlacementSession, PlacementInput, RotateWebhookSecretInput, SaveTemplateInput, Template, TemplateSummary } from '../../src/contract/index.js';
+import type { AccountLanguage, AccountLook, CreateOfficeSessionInput, CreateRequestFromTemplateInput, CreateSignatureRequestInput, CreateTemplateInput, CustomerAccount, Document, SignatureRequest, SigningView, SigningOutcome, WebhookEvent, WebhookEventType, WebhookEndpoint, EvidenceEvent, Page, RequestFile, SubmitSignatureInput, PlacementSession, PlacementInput, RotateWebhookSecretInput, SaveTemplateInput, Template, TemplateSummary } from '../../src/contract/index.js';
 export function sha256(bytes: Uint8Array): string;
 export function createClient(options: { baseUrl: string; apiKey: string; account?: string }): {
   uploadPdf(bytes: Uint8Array, filename: string, key?: string): Promise<Document>;
@@ -22,6 +22,8 @@ export function createClient(options: { baseUrl: string; apiKey: string; account
   archiveTemplate(id: string): Promise<TemplateSummary>;
   restoreTemplate(id: string): Promise<TemplateSummary>;
   saveAccount(reference: string, name: string): Promise<CustomerAccount>;
+  getAccountLanguage(): Promise<AccountLanguage>;
+  saveAccountLanguage(language: string): Promise<AccountLanguage>;
   saveLook(accentColor: string | null): Promise<AccountLook>;
   getLook(): Promise<AccountLook>;
   saveLogo(png: Uint8Array): Promise<AccountLook>;

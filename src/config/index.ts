@@ -1,3 +1,4 @@
+import { languageCodes } from '../languages/languages.js';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import { createProofSigner, type CompromisedProofKey } from '../keys/proof.js';
@@ -151,10 +152,14 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     if(!url||url.origin!==value||!/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/.test(value)||(url.protocol!=='https:'&&!isLoopback(url.hostname)))
       throw new Error('OFFICE_FRAME_ORIGINS must list exact https addresses separated by commas, for example https://app.example.com (http is allowed on localhost)');
   }
+  const signingLanguages=[...new Set((env.SIGNING_LANGUAGES??'').split(',').map(value=>value.trim()).filter(Boolean))],known=languageCodes();
+  for(const value of signingLanguages)if(!known.includes(value))
+    throw new Error('SIGNING_LANGUAGES must list languages that are there, separated by commas: '+(known.join(', ')||'none')+'. English is always there');
   const pdfSigning=readPdfSigning({certificate:env.PDF_SIGNING_CERTIFICATE,key:env.PDF_SIGNING_KEY,url:env.PDF_SIGNING_URL,
     token:env.PDF_SIGNING_TOKEN,timestampUrl:env.PDF_TIMESTAMP_URL},isLoopback);
   return {
-    pdfSigning,officeFrameOrigins:[...new Set(officeFrameOrigins)],
+    // Words that nobody has confirmed are only for trying out on this computer.
+    signingLanguages,draftLanguages:isLoopback(base.hostname),pdfSigning,officeFrameOrigins:[...new Set(officeFrameOrigins)],
     listenHost,proofSigningKey,proofRetiredPublicKeys,accountStorageBytes,accountEmailsPerDay, databaseUrl, baseUrl: base.origin, linkKey, encryptionKey,
     smtp: { host, port: number('SMTP_PORT', 587), from, user, pass },
     trustProxy, port: number('PORT', 3000),
