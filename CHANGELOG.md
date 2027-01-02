@@ -1,5 +1,15 @@
 # Changelog
 
+## next
+
+- Other languages for the people who sign. Each can read the page, the refusals and the emails in their own language, and change it at the top of the page. What they filled in stays, and they tick the agreement again in the new language. Without the new setting `SIGNING_LANGUAGES` nothing changes.
+- **No language can be used for real signatures yet.** Polish and Romanian are there as drafts that nobody has confirmed. They can be tried on your own computer, where every page says so. On a real address the service writes a warning to its log and uses English. `docs/translating.md` says how to correct, confirm or add a language.
+- The signer agrees to one statement, in the language of the page. The evidence and the certificate have exactly those words, their version, and the English ones that they were translated from, marked as not shown. The certificate of an English signature is the same as before.
+- In the API, `signers[].language` when a request is made, and also for each person of a template. `GET` and `PUT /v1/account/language` are for the default of a customer, with the scope `look:manage`. The signing view has `language` and `notes`, and a signature gives the language back in `consent.language`. Left out means English.
+- Where people write amounts with a comma, the page takes `1250,50`. The API still takes `1250.50` only.
+- A screen reader no longer reads the title, the message and the questions of the sender as if they were in the language of the page.
+- The database does not change. Finish or cancel requests in other languages before you go back to an older version, because it would print the words without the English ones.
+
 ## 0.11.0
 
 - **Run `migrate` when you upgrade, and stop every old instance first.** The database changes from version 7 to 8. Everything that exists is kept. Earlier versions do not start with it any more, because they know neither reminders nor logos.

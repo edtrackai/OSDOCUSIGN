@@ -607,6 +607,8 @@ step: it either finishes or changes nothing.
 An empty or outdated schema will be refused at startup. If the upgrade fails,
 restore the pre-upgrade backup into a separate database before using the earlier
 release. Do not attempt to downgrade a migrated live schema.
+Version 0.11.0 knows no other languages than English. Before you go back to it, finish or cancel every request with a signer in another language:
+it would show that signer an English page, and its certificate would have the words that somebody agreed to without the English ones beside them.
 No version before 0.11.0 starts with its database, because they know neither reminders nor logos: a new link from them would leave the time of the next reminder as it was.
 Documents that were sent before get no reminders until somebody asks for them.
 No version before 0.8.0 starts with the database of 0.8.0. They would let somebody sign without the answers they were asked for. That is only checked when

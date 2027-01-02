@@ -1,0 +1,18 @@
+# What somebody agrees to, in Romanian. Read docs/translating.md first: these words need more than one person.
+state: draft, written by a machine, nobody has confirmed it
+
+statement.ordinary
+  English: I confirm that I am {name}, that I have read and agree to this document, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.
+  text: Confirm că sunt {name}, că am citit acest document și sunt de acord cu el și că doresc ca semnătura mea electronică să fie semnătura mea cu valoare juridică, la fel ca o semnătură pe hârtie.
+statement.answers
+  English: I confirm that I am {name}, that I have read and agree to this document together with what other signers filled in and was shown to me, that what I filled in is correct, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.
+  text: Confirm că sunt {name}, că am citit acest document, împreună cu datele completate de alți semnatari care mi-au fost arătate, și sunt de acord cu el, că datele completate de mine sunt corecte și că doresc ca semnătura mea electronică să fie semnătura mea cu valoare juridică, la fel ca o semnătură pe hârtie.
+statement.name
+  English: I confirm that the typed signature differs from the name on this invitation ({name}), and I intend to use it as my signature.
+  text: Confirm că semnătura scrisă diferă de numele din această invitație ({name}) și doresc să o folosesc ca semnătură a mea.
+note.not_translated
+  English: The document itself is not translated. If you do not understand it, do not sign. Ask the sender or somebody you trust.
+  text: Documentul în sine nu este tradus. Dacă nu îl înțelegeți, nu semnați. Întrebați expeditorul sau pe cineva în care aveți încredere.
+note.records
+  English: The certificate records the name and email on the invitation, the internet address and browser details reported when you respond (if available), and the times recorded by the service. The service does not check your identity.
+  text: Certificatul înregistrează numele și adresa de e-mail din invitație, adresa de internet și datele browserului transmise când răspundeți (dacă sunt disponibile) și orele înregistrate de serviciu. Serviciul nu vă verifică identitatea.

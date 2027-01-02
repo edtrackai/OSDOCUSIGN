@@ -1,0 +1,826 @@
+# Romanian. How to work on this file: docs/translating.md. The English file en-GB.txt says more about each text.
+name: Română
+state: draft, written by a machine, nobody has confirmed it
+
+# --- Every page -------------------------------------------------------------
+
+page.loading
+  English: Loading document
+  text: Se încarcă documentul
+page.wait
+  English: Please wait.
+  text: Vă rugăm să așteptați.
+page.unavailable
+  English: Document unavailable
+  text: Document indisponibil
+page.try_again
+  English: Try again
+  text: Încercați din nou
+page.downloading
+  English: Downloading…
+  text: Se descarcă…
+page.downloading_percent
+  English: Downloading {percent}%
+  text: Se descarcă {percent}%
+# KiB is a unit for the size of a file.
+page.downloaded
+  English: Downloaded {size} KiB
+  text: S-au descărcat {size} KiB
+page.busy
+  English one: The service is busy. Trying again in {count} second.
+  English other: The service is busy. Trying again in {count} seconds.
+  one: Serviciul este ocupat. Se încearcă din nou peste {count} secundă.
+  few: Serviciul este ocupat. Se încearcă din nou peste {count} secunde.
+  other: Serviciul este ocupat. Se încearcă din nou peste {count} de secunde.
+
+# --- The list of languages at the top ----------------------------------------
+
+# It is only there when the operator has switched on other languages. Each one stands there by its own name.
+# What the list is called, for people who cannot see it.
+language.label
+  English: Language
+  text: Limba
+# A button for somebody whose browser prefers your language while the page is in another one. Name your own language here, and not English.
+language.offer
+  English: Read this page in English
+  text: Citiți această pagină în română
+# Read out after the change. Name your own language here too.
+language.changed
+  English: This page is now in English.
+  text: Această pagină este acum în română.
+language.agree_again
+  English: Your agreement is no longer ticked. Read the words in this language and tick the box again.
+  text: Acordul dumneavoastră nu mai este bifat. Citiți textul în această limbă și bifați din nou caseta.
+# Only on a trial on the operator's own computer.
+language.draft
+  English: Draft translation. Not for real signatures.
+  text: Traducere provizorie. Nu o folosiți pentru semnături reale.
+
+# --- When something does not work -------------------------------------------
+
+errors.link_invalid
+  English: This link does not work or has expired. Ask the sender for a new link.
+  text: Acest link nu funcționează sau a expirat. Cereți expeditorului un link nou.
+errors.not_your_turn
+  English: It is not your turn yet. Another signer must sign first.
+  text: Nu este încă rândul dumneavoastră. Mai întâi trebuie să semneze altcineva.
+errors.invalid_state
+  English: This document is no longer available for this action.
+  text: Această acțiune nu mai este posibilă pentru acest document.
+errors.field_out_of_bounds
+  English: A box does not fit on its page.
+  text: O casetă nu încape pe pagina ei.
+errors.hash
+  English: The document could not be verified. Check your connection and try again. If it still fails, contact the sender.
+  text: Documentul nu a putut fi verificat. Verificați conexiunea și încercați din nou. Dacă tot nu merge, contactați expeditorul.
+errors.unavailable
+  English: The service is busy. Please try again.
+  text: Serviciul este ocupat. Încercați din nou.
+errors.rate_limited
+  English: Too many attempts. Please wait and try again.
+  text: Prea multe încercări. Așteptați puțin și încercați din nou.
+errors.invalid_request
+  English: Please check the details and try again.
+  text: Verificați datele și încercați din nou.
+errors.connection
+  English: Connection lost. Check your connection and try again.
+  text: Conexiunea s-a întrerupt. Verificați conexiunea și încercați din nou.
+errors.document_unreadable
+  English: The document could not be opened. Check your connection and reload, or ask the sender for a new PDF.
+  text: Documentul nu a putut fi deschis. Verificați conexiunea și reîncărcați pagina sau cereți expeditorului un PDF nou.
+errors.document_too_large
+  English: The document is too large. Ask the sender for a smaller PDF.
+  text: Documentul este prea mare. Cereți expeditorului un PDF mai mic.
+errors.not_ready
+  English: The files are not ready yet. Please try again later.
+  text: Fișierele nu sunt încă gata. Încercați din nou mai târziu.
+errors.not_found
+  English: The document was not found. Ask the sender.
+  text: Documentul nu a fost găsit. Întrebați expeditorul.
+errors.invalid_json
+  English: The request could not be read. Reload the page and try again.
+  text: Cererea nu a putut fi citită. Reîncărcați pagina și încercați din nou.
+errors.document_not_opened
+  English: The document must be downloaded before signing. Reload the page and try again.
+  text: Documentul trebuie descărcat înainte de semnare. Reîncărcați pagina și încercați din nou.
+errors.other
+  English: Something went wrong. Please try again.
+  text: Ceva nu a mers bine. Încercați din nou.
+
+# --- What became of it ------------------------------------------------------
+
+# The first two stand in front of one of the others, with a space between them.
+outcome.you_signed
+  English: You signed on {time}.
+  text: Ați semnat la {time}.
+outcome.recorded
+  English: Your signature was recorded.
+  text: Semnătura dumneavoastră a fost înregistrată.
+outcome.ended
+  English: Request ended
+  text: Cererea s-a încheiat
+outcome.no_pdf
+  English: The signed PDF could not be produced. The request ended. Contact the sender for more information.
+  text: PDF-ul semnat nu a putut fi creat. Cererea s-a încheiat. Contactați expeditorul pentru mai multe informații.
+outcome.no_pdf_at
+  English: The signed PDF could not be produced. The request ended on {time}. Contact the sender for more information.
+  text: PDF-ul semnat nu a putut fi creat. Cererea s-a încheiat la {time}. Contactați expeditorul pentru mai multe informații.
+outcome.cancelled
+  English: Request cancelled
+  text: Cerere anulată
+outcome.was_cancelled
+  English: The request was cancelled. Contact the sender for more information.
+  text: Cererea a fost anulată. Contactați expeditorul pentru mai multe informații.
+outcome.was_cancelled_at
+  English: The request was cancelled on {time}. Contact the sender for more information.
+  text: Cererea a fost anulată la {time}. Contactați expeditorul pentru mai multe informații.
+outcome.expired
+  English: Request expired
+  text: Cerere expirată
+outcome.has_expired
+  English: The request expired.
+  text: Cererea a expirat.
+outcome.has_expired_at
+  English: The request expired on {time}.
+  text: Cererea a expirat la {time}.
+outcome.decline_recorded
+  English: Decline recorded
+  text: Refuz înregistrat
+outcome.you_declined
+  English: You declined. The request has ended.
+  text: Ați refuzat să semnați. Cererea s-a încheiat.
+outcome.you_declined_at
+  English: You declined on {time}. The request has ended.
+  text: Ați refuzat să semnați la {time}. Cererea s-a încheiat.
+outcome.your_decline
+  English: The service recorded your decline.
+  text: Serviciul a înregistrat refuzul dumneavoastră.
+outcome.declined
+  English: Request declined
+  text: Cerere refuzată
+outcome.other_declined
+  English: Another signer declined the request.
+  text: O altă persoană a refuzat să semneze.
+outcome.other_declined_at
+  English: Another signer declined the request on {time}.
+  text: O altă persoană a refuzat să semneze la {time}.
+outcome.completed
+  English: Document completed
+  text: Document finalizat
+outcome.files_ready
+  English: Your signed files were ready. Ask the sender if the email with the files does not arrive.
+  text: Fișierele dumneavoastră semnate erau gata. Întrebați expeditorul dacă nu primiți e-mailul cu fișierele.
+outcome.files_ready_at
+  English: Your signed files were ready on {time}. Ask the sender if the email with the files does not arrive.
+  text: Fișierele dumneavoastră semnate erau gata la {time}. Întrebați expeditorul dacă nu primiți e-mailul cu fișierele.
+outcome.signature_recorded
+  English: Signature recorded
+  text: Semnătură înregistrată
+outcome.no_pdf_yet
+  English: Everyone has signed, but the signed PDF could not be produced yet. You do not need to sign again. Contact the sender for more information.
+  text: Toți au semnat, dar PDF-ul semnat nu a putut fi creat încă. Nu trebuie să semnați din nou. Contactați expeditorul pentru mai multe informații.
+outcome.preparing
+  English: Everyone has signed. The files are being prepared.
+  text: Toți au semnat. Fișierele sunt în pregătire.
+outcome.waiting
+  English: Waiting for other signers.
+  text: Se așteaptă semnăturile celorlalți.
+outcome.unavailable
+  English: Outcome unavailable
+  text: Rezultat indisponibil
+outcome.not_found
+  English: The service cannot find the outcome for this link. Ask the sender to confirm what happened.
+  text: Serviciul nu găsește rezultatul pentru acest link. Cereți expeditorului să confirme ce s-a întâmplat.
+outcome.checking
+  English: Checking your outcome
+  text: Se verifică rezultatul
+# The next three stand in front of outcome.no_connection.
+outcome.tab_signed
+  English: This tab previously received confirmation of your signature.
+  text: Această filă a primit anterior confirmarea semnăturii dumneavoastră.
+outcome.tab_declined
+  English: This tab previously received confirmation of your decline.
+  text: Această filă a primit anterior confirmarea refuzului dumneavoastră.
+outcome.tab_sent
+  English: This tab remembers sending a response.
+  text: Din această filă s-a trimis deja un răspuns.
+outcome.no_connection
+  English: The service cannot be reached to check the current outcome. Trying again.
+  text: Serviciul nu poate fi contactat pentru a verifica rezultatul actual. Se încearcă din nou.
+outcome.not_signed
+  English: Not signed yet
+  text: Încă nu ați semnat
+outcome.open_again
+  English: The service reports that you have not signed yet. Try opening the document again.
+  text: Serviciul arată că nu ați semnat încă. Încercați să deschideți documentul din nou.
+outcome.not_signed_yet
+  English: The service reports that you have not signed yet.
+  text: Serviciul arată că nu ați semnat încă.
+outcome.check_agreement
+  English: The service reports that you have not signed yet. Check the agreement and try again.
+  text: Serviciul arată că nu ați semnat încă. Verificați acordul și încercați din nou.
+
+# --- The document on the page -----------------------------------------------
+
+reading.title
+  English: Document pages
+  text: Paginile documentului
+reading.previous
+  English: Previous page
+  text: Pagina anterioară
+reading.next
+  English: Next page
+  text: Pagina următoare
+# A button that shows what is needed now and then.
+reading.more
+  English: More
+  text: Mai multe
+reading.retry
+  English: Retry page
+  text: Reîncărcați pagina
+reading.make_readable
+  English: Make text readable
+  text: Măriți textul pentru citire
+reading.whole_page
+  English: Show the whole page
+  text: Arată toată pagina
+reading.next_unread
+  English: Next unread page
+  text: Următoarea pagină necitită
+reading.page_number
+  English: Page number
+  text: Numărul paginii
+reading.go_to_page
+  English: Go to page
+  text: Mergeți la pagină
+reading.zoom_out
+  English: Zoom out
+  text: Micșorați
+reading.zoom_in
+  English: Zoom in
+  text: Măriți
+reading.fit_width
+  English: Fit to width
+  text: Pe lățimea ecranului
+reading.zoom
+  English: {percent}%
+  text: {percent}%
+reading.frame
+  English: Scrollable document page
+  text: Pagina documentului, se poate derula
+reading.too_small
+  English: Text too small to read at this zoom
+  text: Text prea mic pentru a fi citit la această mărime
+reading.page_text
+  English: Read page text
+  text: Citiți textul paginii
+reading.page_text_note
+  English: This text comes from the file and can differ from the picture. If you cannot read the document, ask the sender for a readable version before agreeing.
+  text: Acest text vine din fișier și poate diferi de imagine. Dacă nu puteți citi documentul, cereți expeditorului o versiune lizibilă înainte de a vă da acordul.
+reading.no_text
+  English: No selectable text on this page. Ask the sender for a readable version if you cannot read the picture.
+  text: Pe această pagină nu există text care poate fi selectat. Cereți expeditorului o versiune lizibilă dacă nu puteți citi imaginea.
+# Short, between two arrows.
+reading.single_page
+  English: 1 page
+  text: 1 pagină
+reading.page_of
+  English: {page} of {pages}
+  text: {page} din {pages}
+# Read out after each page. One of the next two can follow.
+reading.place
+  English: Page {page} of {pages}. {count} unread.
+  text: Pagina {page} din {pages}. Necitite: {count}.
+reading.zoom_first
+  English: Zoom in until the text is readable.
+  text: Măriți până când textul poate fi citit.
+reading.small_text_below
+  English: Small text is written below the page.
+  text: Textul mic este scris sub pagină.
+reading.failed
+  English: Page could not be displayed completely. Check your connection and retry the page or reload. If it still fails, ask the sender for a new PDF.
+  text: Pagina nu a putut fi afișată complet. Verificați conexiunea și încercați din nou sau reîncărcați pagina. Dacă tot nu merge, cereți expeditorului un PDF nou.
+reading.loading_page
+  English: Loading page {page}
+  text: Se încarcă pagina {page}
+# The name of the picture of a page, for people who cannot see it.
+reading.picture
+  English: Document page {page}
+  text: Pagina {page} a documentului
+
+# --- Signing ----------------------------------------------------------------
+
+signing.sender
+  English: Sender named on the invitation: {name}
+  text: Expeditorul numit în invitație: {name}
+signing.sign_by
+  English: Sign by {time}. Read every page before signing.
+  text: Semnați până la {time}. Citiți fiecare pagină înainte de a semna.
+signing.save_copy
+  English: Save a copy (unsigned PDF)
+  text: Salvați o copie (PDF nesemnat)
+signing.next_box
+  English: Next box
+  text: Caseta următoare
+# Said when somebody goes from box to box. {type} is one of the next four, or a question in quotation marks.
+signing.box_place
+  English: Box {number} of {count}, {type}, page {page}
+  text: Caseta {number} din {count}, {type}, pagina {page}
+box.signature
+  English: signature
+  text: semnătură
+box.name
+  English: name
+  text: nume
+box.date
+  English: date
+  text: dată
+box.initials
+  English: initials
+  text: inițiale
+# What stands in the box can follow, after a colon.
+box.own
+  English: Box {number}, page {page}: {type} (yours)
+  text: Caseta {number}, pagina {page}: {type} (a dumneavoastră)
+box.other
+  English: Box {number}, page {page}: {type} of {name}
+  text: Caseta {number}, pagina {page}: {type}, {name}
+box.drawn
+  English: drawn signature
+  text: semnătură desenată
+signing.will_be_added
+  English: What will be added and recorded
+  text: Ce se va adăuga și înregistra
+signing.adds_page
+  English: A signature page will be added at the end.
+  text: La sfârșit se va adăuga o pagină cu semnături.
+signing.all_boxes
+  English: All {count} boxes
+  text: Toate casetele: {count}
+# {count} is how many pages there are, and {pages} names them, for example 1, 3.
+signing.filled_in_by
+  English one: {name} filled in {type} on page {pages}: {answer}
+  English other: {name} filled in {type} on pages {pages}: {answer}
+  one: {name} a completat {type} la pagina {pages}: {answer}
+  few: {name} a completat {type} la paginile {pages}: {answer}
+  other: {name} a completat {type} la paginile {pages}: {answer}
+signing.you_fill_in
+  English: What you fill in here. The certificate lists it with your name.
+  text: Ce completați aici. Certificatul arată aceste date împreună cu numele dumneavoastră.
+signing.others_fill_in
+  English: Boxes of others that are still empty are filled in when those people sign. The finished PDF shows them.
+  text: Casetele altora care sunt încă goale se completează când semnează acele persoane. PDF-ul final le arată.
+signing.printed_date
+  English: Printed signing date: {date}.
+  text: Data semnării care se tipărește: {date}.
+signing.codes
+  English: If the PDF cannot print some letters in a name, those letters appear as codes instead.
+  text: Dacă PDF-ul nu poate tipări unele litere dintr-un nume, în locul lor apar coduri.
+signing.signers
+  English: Signers: {signed} of {count} signed
+  text: Au semnat: {signed} din {count}
+# What is known about one person. It follows the name and a colon.
+people.waiting
+  English: waiting for their turn
+  text: își așteaptă rândul
+people.invited
+  English: signing link available
+  text: linkul de semnare este disponibil
+people.viewed
+  English: document offered for download
+  text: documentul a fost oferit spre descărcare
+people.signed
+  English: signed
+  text: a semnat
+people.signed_at
+  English: signed on {time}
+  text: a semnat la {time}
+people.signed_typed
+  English: signed; typed signature: {signature} on {time}
+  text: a semnat; semnătură scrisă: {signature}, la {time}
+people.signed_drawn
+  English: signed; drawn signature on {time}
+  text: a semnat; semnătură desenată, la {time}
+people.declined
+  English: declined
+  text: a refuzat
+signing.your_signature
+  English: Your signature
+  text: Semnătura dumneavoastră
+signing.method
+  English: Signature method
+  text: Modul de semnare
+signing.type_name
+  English: Type your name
+  text: Scrieți numele
+signing.draw
+  English: Draw your signature
+  text: Desenați semnătura
+signing.your_name
+  English: Your name
+  text: Numele dumneavoastră
+signing.name_hint
+  English: Use Latin, Greek or Cyrillic letters. If your name cannot be printed, draw your signature.
+  text: Folosiți litere latine, grecești sau chirilice. Dacă numele nu poate fi tipărit, desenați semnătura.
+signing.draw_hint
+  English: Draw in the white area with your finger or pointer. Draw a continuous mark, not just a tap.
+  text: Desenați în zona albă cu degetul sau cu mausul. Trageți o linie continuă, nu doar o atingere.
+signing.drawing_area
+  English: Signature drawing area
+  text: Zona pentru desenarea semnăturii
+signing.draw_larger
+  English: Draw your signature larger.
+  text: Desenați semnătura mai mare.
+signing.drawing_interrupted
+  English: The drawing area changed size or the stroke was interrupted. Your drawing is still here. Start another stroke to continue.
+  text: Zona de desen și-a schimbat mărimea sau linia s-a întrerupt. Desenul dumneavoastră este încă aici. Începeți o altă linie pentru a continua.
+signing.clear_drawing
+  English: Clear drawing
+  text: Ștergeți desenul
+signing.check_date
+  English: Check the printed date
+  text: Verificați data tipărită
+signing.sign
+  English: Sign document
+  text: Semnați documentul
+signing.decline_title
+  English: Decline to sign
+  text: Refuzul de a semna
+signing.decline_note
+  English: Declining ends the request for everyone and cannot be undone. Any reason you give goes on the record.
+  text: Refuzul încheie cererea pentru toți și nu poate fi anulat. Dacă dați un motiv, acesta se înregistrează.
+signing.reason
+  English: Reason (optional)
+  text: Motiv (opțional)
+signing.confirm_decline
+  English: Confirm decline
+  text: Confirmați refuzul
+signing.cancel
+  English: Cancel
+  text: Anulați
+signing.decline
+  English: Decline
+  text: Refuzați
+signing.sending
+  English: Sending…
+  text: Se trimite…
+signing.nothing_sent
+  English: Nothing was sent.
+  text: Nu s-a trimis nimic.
+signing.nothing_sent_check
+  English: Nothing was sent. Check what you filled in, as the document shows it now, and sign again.
+  text: Nu s-a trimis nimic. Verificați ce ați completat, așa cum arată acum documentul, și semnați din nou.
+signing.document_changed
+  English: The document has changed. Reload it before signing.
+  text: Documentul s-a schimbat. Reîncărcați-l înainte de a semna.
+signing.date_changed
+  English: The printed date changed from {before} to {now}. Check the new date and press Sign document again.
+  text: Data tipărită s-a schimbat din {before} în {now}. Verificați noua dată și apăsați din nou Semnați documentul.
+signing.check_date_first
+  English: Check the new printed date before signing.
+  text: Verificați noua dată tipărită înainte de a semna.
+signing.cannot_print_name
+  English: Your typed name cannot be printed using the available letters. Draw your signature instead. Your typed name is still here if you switch back.
+  text: Numele scris nu poate fi tipărit cu literele disponibile. Desenați în schimb semnătura. Numele scris este încă aici dacă vă răzgândiți.
+signing.confirm_name
+  English: Confirm the different typed name before signing.
+  text: Confirmați numele diferit înainte de a semna.
+signing.name_refused
+  English: Your typed signature was refused. Type your name in Latin, Greek or Cyrillic letters, or choose to draw it.
+  text: Semnătura scrisă a fost refuzată. Scrieți numele cu litere latine, grecești sau chirilice sau alegeți să îl desenați.
+signing.drawing_refused
+  English: Your drawing could not be accepted. Clear it and draw again, or type your name instead.
+  text: Desenul nu a putut fi acceptat. Ștergeți-l și desenați din nou sau scrieți numele.
+signing.ready_sentence
+  English: Ready to sign.
+  text: Puteți semna.
+
+# --- The bar at the bottom: what comes next ---------------------------------
+
+# A few words each. The next step stands on the bar, and all of them stand above the button, with a full stop after each.
+bar.name
+  English: What comes next
+  text: Ce urmează
+bar.next
+  English: Next
+  text: Înainte
+step.read
+  English one: Read {count} page
+  English other: Read {count} pages
+  one: Citiți {count} pagină
+  few: Citiți {count} pagini
+  other: Citiți {count} de pagini
+step.read_more
+  English one: Read {count} more page
+  English other: Read {count} more pages
+  one: Mai citiți {count} pagină
+  few: Mai citiți {count} pagini
+  other: Mai citiți {count} de pagini
+step.add_signature
+  English: Add your signature
+  text: Adăugați semnătura
+step.agree
+  English: Tick the box to agree
+  text: Bifați caseta pentru a vă da acordul
+step.confirm_name
+  English: Confirm the different typed name
+  text: Confirmați numele diferit
+step.wait_for_page
+  English: Wait for the page to display
+  text: Așteptați afișarea paginii
+step.check_date
+  English: Check the new printed date
+  text: Verificați noua dată tipărită
+step.ready
+  English: Ready to sign
+  text: Puteți semna
+# {question} is what the sender asks, in quotation marks.
+step.tick
+  English: Tick {question}
+  text: Bifați {question}
+step.tick_more
+  English: Tick {question} and {count} more
+  text: Bifați {question} și completați restul: {count}
+step.fill_in
+  English: Fill in {question}
+  text: Completați {question}
+step.fill_in_more
+  English: Fill in {question} and {count} more
+  text: Completați {question} și restul: {count}
+step.initials
+  English: Fill in your initials
+  text: Scrieți inițialele
+step.complete_date
+  English: Complete the date for {question}, or empty it
+  text: Completați data pentru {question} sau ștergeți-o
+step.correct
+  English: Correct what you filled in
+  text: Corectați ce ați completat
+step.wait_for_check
+  English: Wait until what you filled in is checked
+  text: Așteptați verificarea datelor completate
+
+# --- What signers fill in ---------------------------------------------------
+
+asking.title
+  English: To fill in
+  text: De completat
+asking.all
+  English: Fill in everything that does not say it can stay empty.
+  text: Completați tot ce nu are mențiunea că poate rămâne gol.
+asking.who_sees
+  English: Before you start: every signer and the sender get the finished PDF and its certificate. Both show what you fill in here, together with your name.
+  text: Înainte de a începe: toți semnatarii și expeditorul primesc PDF-ul final și certificatul lui. Ambele arată ce completați aici, împreună cu numele dumneavoastră.
+asking.later_signers
+  English: People who sign after you already see it before they sign. People who sign at the same time as you see it when the document is finished.
+  text: Cei care semnează după dumneavoastră văd aceste date înainte de a semna. Cei care semnează în același timp le văd când documentul este gata.
+# The quotation marks of your language, around a question or an answer.
+asking.quoted
+  English: “{text}”
+  text: „{text}”
+# An amount of money. {symbol} is for example £.
+asking.in_currency
+  English: {question}, in {symbol}
+  text: {question}, în {symbol}
+asking.can_stay_empty
+  English: Can stay empty.
+  text: Poate rămâne gol.
+asking.has_to_be_ticked
+  English: Has to be ticked.
+  text: Trebuie bifat.
+# In a language that writes amounts with a comma, write 1250,50 here. The page then takes both.
+asking.amount_example
+  English: For example 1250.50.
+  text: De exemplu 1250,50.
+asking.up_to
+  English: Up to {count} letters.
+  text: Cel mult {count} caractere.
+asking.on_pages
+  English one: On page {pages}.
+  English other: On pages {pages}.
+  one: La pagina {pages}.
+  few: La paginile {pages}.
+  other: La paginile {pages}.
+asking.show
+  English: Show
+  text: Arată
+# The full name of the button "Show", for people who cannot see where it stands.
+asking.show_on_page
+  English: Show on the page: {question}
+  text: Arată pe pagină: {question}
+asking.your_initials
+  English: Your initials
+  text: Inițialele dumneavoastră
+asking.initials_hint
+  English: 1 to 5 letters, typed once.
+  text: De la 1 la 5 litere, scrise o singură dată.
+asking.check_again
+  English: Check again
+  text: Verificați din nou
+asking.checking
+  English: Checking what will be printed…
+  text: Se verifică ce se va tipări…
+asking.as_printed
+  English: The document shows what will be printed.
+  text: Documentul arată ce se va tipări.
+asking.not_checked
+  English: What you filled in could not be checked yet, and it is still here.
+  text: Datele completate nu au putut fi verificate încă, dar sunt în continuare aici.
+asking.too_long
+  English: {question} can have at most {most} letters. This has {count}.
+  text: {question} poate avea cel mult {most} caractere. Acum are {count}.
+asking.printed_as
+  English: Printed as: {text}
+  text: Se tipărește: {text}
+# What somebody else filled in.
+answer.ticked
+  English: ticked
+  text: bifat
+answer.not_ticked
+  English: not ticked
+  text: nebifat
+answer.empty
+  English: left empty
+  text: lăsat gol
+
+# --- Why the service refused something ---------------------------------------
+
+# {question} is what the sender asks, in quotation marks.
+refused.letters
+  English: Type a name using supported letters without symbols, or draw your signature.
+  text: Scrieți un nume cu litere acceptate, fără simboluri, sau desenați semnătura.
+refused.name_too_long
+  English: The typed name is too long to print clearly. Use a shorter name, draw your signature, or ask the sender for a larger box.
+  text: Numele scris este prea lung pentru a fi tipărit clar. Folosiți un nume mai scurt, desenați semnătura sau cereți expeditorului o casetă mai mare.
+refused.does_not_fit
+  English: The text does not fit at a readable size. Use a shorter name or a larger box.
+  text: Textul nu încape la o mărime care poate fi citită. Folosiți un nume mai scurt sau o casetă mai mare.
+refused.send_png
+  English: Submit a PNG image or draw your signature again.
+  text: Trimiteți o imagine PNG sau desenați din nou semnătura.
+refused.draw_smaller
+  English: Draw a smaller signature image and try again.
+  text: Desenați o semnătură mai mică și încercați din nou.
+refused.draw_again
+  English: Draw your signature again or submit a valid, visible PNG image.
+  text: Desenați din nou semnătura sau trimiteți o imagine PNG validă și vizibilă.
+refused.draw_larger
+  English: Draw your signature larger with a clear, dark stroke.
+  text: Desenați semnătura mai mare, cu o linie clară și închisă la culoare.
+refused.reload
+  English: Reload the document before signing.
+  text: Reîncărcați documentul înainte de a semna.
+refused.plain
+  English: Use plain text
+  text: Folosiți text simplu
+refused.one_line
+  English: Use plain text on one line
+  text: Folosiți text simplu pe un singur rând
+refused.answer_plain
+  English: {question}: Use plain text
+  text: {question}: folosiți text simplu
+refused.answer_one_line
+  English: {question}: Use plain text on one line
+  text: {question}: folosiți text simplu pe un singur rând
+refused.answer_too_long
+  English: {question} can have at most {count} letters
+  text: {question} poate avea cel mult {count} caractere
+refused.answer_marks
+  English: {question} has a letter with more than 30 accents or other marks
+  text: {question} are o literă cu peste 30 de accente sau alte semne
+refused.answer_missing
+  English: {question} has to be filled in
+  text: {question} trebuie completat
+refused.answer_date
+  English: {question}: Give a date that exists, as year, month and day, for example 2027-01-31
+  text: {question}: dați o dată care există, ca an, lună și zi, de exemplu 2027-01-31
+# As above: with a comma, write "digits only and a comma before ..." and 1250,50.
+refused.answer_amount
+  English: {question}: Write the amount with digits only and a point before the pennies or cents, for example 1250.50
+  text: {question}: scrieți suma numai cu cifre și cu virgulă înainte de bani, penny sau cenți, de exemplu 1250,50
+refused.answer_total
+  English: Everything that is printed can have at most {count} letters, counted in every place. Make the text for {question} shorter
+  text: Tot ce se tipărește poate avea cel mult {count} caractere, numărate în fiecare loc. Scurtați textul pentru {question}
+refused.answer_room
+  English: The text for {question} does not fit in its place on the document. Make it shorter
+  text: Textul pentru {question} nu încape în locul lui din document. Scurtați-l
+refused.answer_tick
+  English: {question} has to be ticked
+  text: {question} trebuie bifat
+refused.initials
+  English: Type your initials with 1 to {count} Latin, Greek or Cyrillic letters
+  text: Scrieți inițialele cu 1 până la {count} litere latine, grecești sau chirilice
+refused.initials_room
+  English: Your initials are too wide for the box on page {page}. Type fewer letters
+  text: Inițialele sunt prea late pentru caseta de la pagina {page}. Scrieți mai puține litere
+# What a refusal is about. It stands in front of the refusal, with a colon.
+about.name
+  English: Your name
+  text: Numele dumneavoastră
+about.drawing
+  English: Signature drawing
+  text: Desenul semnăturii
+about.different_name
+  English: Different name confirmation
+  text: Confirmarea numelui diferit
+about.agreement
+  English: Agreement
+  text: Acord
+about.reason
+  English: Reason
+  text: Motiv
+about.printed_date
+  English: Printed date
+  text: Data tipărită
+about.document
+  English: Document
+  text: Document
+about.other_answers
+  English: What others filled in
+  text: Ce au completat ceilalți
+
+# --- The page with the signed files -----------------------------------------
+
+files.about
+  English: Signed files for {name}, sender named in the request: {sender}
+  text: Fișiere semnate pentru {name}, expeditorul numit în cerere: {sender}
+files.times
+  English: Completion recorded {completed}. Download by {expires}.
+  text: Finalizare înregistrată la {completed}. Descărcați până la {expires}.
+files.proof_note
+  English: The separate Ed25519 proof shows that the holder of this service’s proof key signed the fingerprints of the exact original document, presented PDF, sealed PDF and certificate together with the completion time recorded by the service. It does not show when or whether the files were sent to anyone.
+  text: Dovada Ed25519 separată arată că deținătorul cheii de dovadă a acestui serviciu a semnat amprentele digitale exacte ale documentului original, ale PDF-ului prezentat, ale PDF-ului sigilat și ale certificatului, împreună cu ora finalizării înregistrată de serviciu. Nu arată când sau dacă fișierele au fost trimise cuiva.
+files.sealed
+  English: Signed document (PDF)
+  text: Document semnat (PDF)
+files.certificate
+  English: Certificate (PDF)
+  text: Certificat (PDF)
+files.proof
+  English: Proof (JSON)
+  text: Dovadă (JSON)
+files.size
+  English: {size} KiB
+  text: {size} KiB
+files.download
+  English: Download {file}
+  text: Descărcați: {file}
+files.matches
+  English: File matches the recorded hash. Download requested.
+  text: Fișierul corespunde amprentei digitale înregistrate. Descărcarea a fost cerută.
+
+# --- Emails -----------------------------------------------------------------
+
+email.invitation_subject
+  English: Sign {title} — named sender: {sender}
+  text: Semnați {title} — expeditor numit: {sender}
+# The message of the sender follows on a line of its own.
+email.invitation
+  English: A signing request for {title} names {sender} as the sender and asks you to sign.
+  text: O cerere de semnare pentru {title} îl numește pe {sender} ca expeditor și vă cere să semnați.
+email.open
+  English: Open the document to sign
+  text: Deschideți documentul de semnat
+# {subject} is email.invitation_subject.
+email.reminder_subject
+  English: Reminder: {subject}
+  text: Memento: {subject}
+email.sign_until
+  English: You can sign it until {time} UTC.
+  text: Puteți semna până la {time} UTC.
+email.can_decline
+  English: You do not want to sign? You can decline on the same page, then the reminders stop.
+  text: Nu doriți să semnați? Puteți refuza pe aceeași pagină, iar mementourile se opresc.
+email.outcome_subject
+  English: Signature request update
+  text: Noutăți despre cererea de semnare
+email.completed
+  English: The service has recorded all required signatures and prepared the completed files for {title}.
+  text: Serviciul a înregistrat toate semnăturile necesare și a pregătit fișierele finale pentru {title}.
+email.download_by
+  English: Download your signed files using the link below by {time}.
+  text: Descărcați fișierele semnate cu linkul de mai jos până la {time}.
+email.link_expired
+  English: The 90-day download link has expired. Please contact the sender for a copy.
+  text: Linkul de descărcare, valabil 90 de zile, a expirat. Cereți expeditorului o copie.
+email.sealed_hash
+  English: Sealed PDF SHA-256: {hash}
+  text: SHA-256 al PDF-ului sigilat: {hash}
+email.certificate_hash
+  English: Certificate SHA-256: {hash}
+  text: SHA-256 al certificatului: {hash}
+email.download
+  English: Download your signed files
+  text: Descărcați fișierele semnate
+email.declined
+  English: A decline was recorded for {title}. The signing request has ended.
+  text: S-a înregistrat un refuz pentru {title}. Cererea de semnare s-a încheiat.
+email.no_pdf
+  English: We could not produce a signed PDF for {title}. The signing request has ended. Please contact the sender named in the request ({sender}) for more information.
+  text: Nu am putut crea un PDF semnat pentru {title}. Cererea de semnare s-a încheiat. Pentru mai multe informații, contactați expeditorul numit în cerere ({sender}).
+email.cancelled
+  English: The signing request for {title} was cancelled. Please contact the sender named in the request ({sender}) for more information.
+  text: Cererea de semnare pentru {title} a fost anulată. Pentru mai multe informații, contactați expeditorul numit în cerere ({sender}).
+email.expired
+  English: The signing deadline for {title} has passed. The request has expired.
+  text: Termenul de semnare pentru {title} a trecut. Cererea a expirat.

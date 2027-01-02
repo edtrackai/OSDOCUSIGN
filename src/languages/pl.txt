@@ -1,0 +1,826 @@
+# Polish. How to work on this file: docs/translating.md. The English file en-GB.txt says more about each text.
+name: Polski
+state: draft, written by a machine, nobody has confirmed it
+
+# --- Every page -------------------------------------------------------------
+
+page.loading
+  English: Loading document
+  text: Wczytywanie dokumentu
+page.wait
+  English: Please wait.
+  text: Proszę czekać.
+page.unavailable
+  English: Document unavailable
+  text: Dokument jest niedostępny
+page.try_again
+  English: Try again
+  text: Spróbuj ponownie
+page.downloading
+  English: Downloading…
+  text: Pobieranie…
+page.downloading_percent
+  English: Downloading {percent}%
+  text: Pobieranie {percent}%
+# KiB is a unit for the size of a file.
+page.downloaded
+  English: Downloaded {size} KiB
+  text: Pobrano {size} KiB
+page.busy
+  English one: The service is busy. Trying again in {count} second.
+  English other: The service is busy. Trying again in {count} seconds.
+  one: Serwis jest zajęty. Ponowna próba za {count} sekundę.
+  few: Serwis jest zajęty. Ponowna próba za {count} sekundy.
+  many: Serwis jest zajęty. Ponowna próba za {count} sekund.
+
+# --- The list of languages at the top ----------------------------------------
+
+# It is only there when the operator has switched on other languages. Each one stands there by its own name.
+# What the list is called, for people who cannot see it.
+language.label
+  English: Language
+  text: Język
+# A button for somebody whose browser prefers your language while the page is in another one. Name your own language here, and not English.
+language.offer
+  English: Read this page in English
+  text: Czytaj tę stronę po polsku
+# Read out after the change. Name your own language here too.
+language.changed
+  English: This page is now in English.
+  text: Ta strona jest teraz po polsku.
+language.agree_again
+  English: Your agreement is no longer ticked. Read the words in this language and tick the box again.
+  text: Twoja zgoda nie jest już zaznaczona. Przeczytaj jej treść w tym języku i zaznacz pole ponownie.
+# Only on a trial on the operator's own computer.
+language.draft
+  English: Draft translation. Not for real signatures.
+  text: Wersja robocza tłumaczenia. Nie używać do prawdziwych podpisów.
+
+# --- When something does not work -------------------------------------------
+
+errors.link_invalid
+  English: This link does not work or has expired. Ask the sender for a new link.
+  text: Ten link nie działa lub wygasł. Poproś nadawcę o nowy.
+errors.not_your_turn
+  English: It is not your turn yet. Another signer must sign first.
+  text: To jeszcze nie Twoja kolej. Najpierw musi podpisać inna osoba.
+errors.invalid_state
+  English: This document is no longer available for this action.
+  text: Tej czynności nie można już wykonać dla tego dokumentu.
+errors.field_out_of_bounds
+  English: A box does not fit on its page.
+  text: Jedno z pól nie mieści się na swojej stronie.
+errors.hash
+  English: The document could not be verified. Check your connection and try again. If it still fails, contact the sender.
+  text: Nie udało się sprawdzić, czy dokument jest właściwy. Sprawdź połączenie i spróbuj ponownie. Jeśli to nie pomoże, skontaktuj się z nadawcą.
+errors.unavailable
+  English: The service is busy. Please try again.
+  text: Serwis jest zajęty. Spróbuj ponownie.
+errors.rate_limited
+  English: Too many attempts. Please wait and try again.
+  text: Zbyt wiele prób. Poczekaj chwilę i spróbuj ponownie.
+errors.invalid_request
+  English: Please check the details and try again.
+  text: Sprawdź wpisane dane i spróbuj ponownie.
+errors.connection
+  English: Connection lost. Check your connection and try again.
+  text: Utracono połączenie. Sprawdź połączenie i spróbuj ponownie.
+errors.document_unreadable
+  English: The document could not be opened. Check your connection and reload, or ask the sender for a new PDF.
+  text: Nie udało się otworzyć dokumentu. Sprawdź połączenie i wczytaj stronę ponownie albo poproś nadawcę o nowy plik PDF.
+errors.document_too_large
+  English: The document is too large. Ask the sender for a smaller PDF.
+  text: Dokument jest za duży. Poproś nadawcę o mniejszy plik PDF.
+errors.not_ready
+  English: The files are not ready yet. Please try again later.
+  text: Pliki nie są jeszcze gotowe. Spróbuj ponownie później.
+errors.not_found
+  English: The document was not found. Ask the sender.
+  text: Nie znaleziono dokumentu. Zapytaj nadawcę.
+errors.invalid_json
+  English: The request could not be read. Reload the page and try again.
+  text: Nie udało się odczytać przesłanych danych. Wczytaj stronę ponownie i spróbuj jeszcze raz.
+errors.document_not_opened
+  English: The document must be downloaded before signing. Reload the page and try again.
+  text: Dokument trzeba pobrać przed podpisaniem. Wczytaj stronę ponownie i spróbuj jeszcze raz.
+errors.other
+  English: Something went wrong. Please try again.
+  text: Coś poszło nie tak. Spróbuj ponownie.
+
+# --- What became of it ------------------------------------------------------
+
+# The first two stand in front of one of the others, with a space between them.
+outcome.you_signed
+  English: You signed on {time}.
+  text: Dokument podpisano przez Ciebie: {time}.
+outcome.recorded
+  English: Your signature was recorded.
+  text: Twój podpis został zapisany.
+outcome.ended
+  English: Request ended
+  text: Proces podpisywania zakończony
+outcome.no_pdf
+  English: The signed PDF could not be produced. The request ended. Contact the sender for more information.
+  text: Nie udało się utworzyć podpisanego pliku PDF. Proces podpisywania został zakończony. Więcej informacji uzyskasz od nadawcy.
+outcome.no_pdf_at
+  English: The signed PDF could not be produced. The request ended on {time}. Contact the sender for more information.
+  text: Nie udało się utworzyć podpisanego pliku PDF. Proces podpisywania został zakończony: {time}. Więcej informacji uzyskasz od nadawcy.
+outcome.cancelled
+  English: Request cancelled
+  text: Prośba o podpis anulowana
+outcome.was_cancelled
+  English: The request was cancelled. Contact the sender for more information.
+  text: Prośba o podpis została anulowana. Więcej informacji uzyskasz od nadawcy.
+outcome.was_cancelled_at
+  English: The request was cancelled on {time}. Contact the sender for more information.
+  text: Prośba o podpis została anulowana: {time}. Więcej informacji uzyskasz od nadawcy.
+outcome.expired
+  English: Request expired
+  text: Termin na podpis minął
+outcome.has_expired
+  English: The request expired.
+  text: Termin na podpis minął.
+outcome.has_expired_at
+  English: The request expired on {time}.
+  text: Termin na podpis minął: {time}.
+outcome.decline_recorded
+  English: Decline recorded
+  text: Odmowa zapisana
+outcome.you_declined
+  English: You declined. The request has ended.
+  text: Odmówiono podpisu. Proces podpisywania został zakończony.
+outcome.you_declined_at
+  English: You declined on {time}. The request has ended.
+  text: Twoja odmowa: {time}. Proces podpisywania został zakończony.
+outcome.your_decline
+  English: The service recorded your decline.
+  text: Serwis zapisał Twoją odmowę.
+outcome.declined
+  English: Request declined
+  text: Odmowa podpisu
+outcome.other_declined
+  English: Another signer declined the request.
+  text: Inna osoba odmówiła podpisu.
+outcome.other_declined_at
+  English: Another signer declined the request on {time}.
+  text: Inna osoba odmówiła podpisu: {time}.
+outcome.completed
+  English: Document completed
+  text: Dokument gotowy
+outcome.files_ready
+  English: Your signed files were ready. Ask the sender if the email with the files does not arrive.
+  text: Twoje podpisane pliki były gotowe. Jeśli wiadomość z plikami nie nadejdzie, zapytaj nadawcę.
+outcome.files_ready_at
+  English: Your signed files were ready on {time}. Ask the sender if the email with the files does not arrive.
+  text: Twoje podpisane pliki były gotowe: {time}. Jeśli wiadomość z plikami nie nadejdzie, zapytaj nadawcę.
+outcome.signature_recorded
+  English: Signature recorded
+  text: Podpis zapisany
+outcome.no_pdf_yet
+  English: Everyone has signed, but the signed PDF could not be produced yet. You do not need to sign again. Contact the sender for more information.
+  text: Wszyscy podpisali, ale nie udało się jeszcze utworzyć podpisanego pliku PDF. Nie musisz podpisywać ponownie. Więcej informacji uzyskasz od nadawcy.
+outcome.preparing
+  English: Everyone has signed. The files are being prepared.
+  text: Wszyscy podpisali. Pliki są przygotowywane.
+outcome.waiting
+  English: Waiting for other signers.
+  text: Czekamy na podpisy innych osób.
+outcome.unavailable
+  English: Outcome unavailable
+  text: Wynik jest niedostępny
+outcome.not_found
+  English: The service cannot find the outcome for this link. Ask the sender to confirm what happened.
+  text: Serwis nie może znaleźć wyniku dla tego linku. Poproś nadawcę o potwierdzenie, co się stało.
+outcome.checking
+  English: Checking your outcome
+  text: Sprawdzanie wyniku
+# The next three stand in front of outcome.no_connection.
+outcome.tab_signed
+  English: This tab previously received confirmation of your signature.
+  text: Ta karta otrzymała wcześniej potwierdzenie Twojego podpisu.
+outcome.tab_declined
+  English: This tab previously received confirmation of your decline.
+  text: Ta karta otrzymała wcześniej potwierdzenie Twojej odmowy.
+outcome.tab_sent
+  English: This tab remembers sending a response.
+  text: Z tej karty wysłano już odpowiedź.
+outcome.no_connection
+  English: The service cannot be reached to check the current outcome. Trying again.
+  text: Nie można połączyć się z serwisem, aby sprawdzić obecny wynik. Trwa ponowna próba.
+outcome.not_signed
+  English: Not signed yet
+  text: Jeszcze nie podpisano
+outcome.open_again
+  English: The service reports that you have not signed yet. Try opening the document again.
+  text: Według serwisu dokument nie jest jeszcze przez Ciebie podpisany. Spróbuj otworzyć go ponownie.
+outcome.not_signed_yet
+  English: The service reports that you have not signed yet.
+  text: Według serwisu dokument nie jest jeszcze przez Ciebie podpisany.
+outcome.check_agreement
+  English: The service reports that you have not signed yet. Check the agreement and try again.
+  text: Według serwisu dokument nie jest jeszcze przez Ciebie podpisany. Sprawdź treść zgody i spróbuj ponownie.
+
+# --- The document on the page -----------------------------------------------
+
+reading.title
+  English: Document pages
+  text: Strony dokumentu
+reading.previous
+  English: Previous page
+  text: Poprzednia strona
+reading.next
+  English: Next page
+  text: Następna strona
+# A button that shows what is needed now and then.
+reading.more
+  English: More
+  text: Więcej
+reading.retry
+  English: Retry page
+  text: Wczytaj stronę ponownie
+reading.make_readable
+  English: Make text readable
+  text: Powiększ tekst do czytania
+reading.whole_page
+  English: Show the whole page
+  text: Pokaż całą stronę
+reading.next_unread
+  English: Next unread page
+  text: Następna nieprzeczytana strona
+reading.page_number
+  English: Page number
+  text: Numer strony
+reading.go_to_page
+  English: Go to page
+  text: Przejdź do strony
+reading.zoom_out
+  English: Zoom out
+  text: Pomniejsz
+reading.zoom_in
+  English: Zoom in
+  text: Powiększ
+reading.fit_width
+  English: Fit to width
+  text: Na szerokość ekranu
+reading.zoom
+  English: {percent}%
+  text: {percent}%
+reading.frame
+  English: Scrollable document page
+  text: Strona dokumentu do przewijania
+reading.too_small
+  English: Text too small to read at this zoom
+  text: Tekst zbyt mały, by go przeczytać przy tym powiększeniu
+reading.page_text
+  English: Read page text
+  text: Przeczytaj tekst strony
+reading.page_text_note
+  English: This text comes from the file and can differ from the picture. If you cannot read the document, ask the sender for a readable version before agreeing.
+  text: Ten tekst pochodzi z pliku i może różnić się od obrazu strony. Jeśli nie możesz przeczytać dokumentu, przed wyrażeniem zgody poproś nadawcę o czytelną wersję.
+reading.no_text
+  English: No selectable text on this page. Ask the sender for a readable version if you cannot read the picture.
+  text: Na tej stronie nie ma tekstu do zaznaczenia. Jeśli nie możesz odczytać obrazu, poproś nadawcę o czytelną wersję.
+# Short, between two arrows.
+reading.single_page
+  English: 1 page
+  text: 1 strona
+reading.page_of
+  English: {page} of {pages}
+  text: {page} z {pages}
+# Read out after each page. One of the next two can follow.
+reading.place
+  English: Page {page} of {pages}. {count} unread.
+  text: Strona {page} z {pages}. Nieprzeczytane: {count}.
+reading.zoom_first
+  English: Zoom in until the text is readable.
+  text: Powiększ, aż tekst będzie czytelny.
+reading.small_text_below
+  English: Small text is written below the page.
+  text: Drobny tekst jest wypisany pod stroną.
+reading.failed
+  English: Page could not be displayed completely. Check your connection and retry the page or reload. If it still fails, ask the sender for a new PDF.
+  text: Nie udało się wyświetlić całej strony. Sprawdź połączenie i wczytaj stronę ponownie. Jeśli to nie pomoże, poproś nadawcę o nowy plik PDF.
+reading.loading_page
+  English: Loading page {page}
+  text: Wczytywanie strony {page}
+# The name of the picture of a page, for people who cannot see it.
+reading.picture
+  English: Document page {page}
+  text: Strona {page} dokumentu
+
+# --- Signing ----------------------------------------------------------------
+
+signing.sender
+  English: Sender named on the invitation: {name}
+  text: Nadawca podany w zaproszeniu: {name}
+signing.sign_by
+  English: Sign by {time}. Read every page before signing.
+  text: Podpisz do: {time}. Przed podpisaniem przeczytaj każdą stronę.
+signing.save_copy
+  English: Save a copy (unsigned PDF)
+  text: Zapisz kopię (niepodpisany PDF)
+signing.next_box
+  English: Next box
+  text: Następne pole
+# Said when somebody goes from box to box. {type} is one of the next four, or a question in quotation marks.
+signing.box_place
+  English: Box {number} of {count}, {type}, page {page}
+  text: Pole {number} z {count}, {type}, strona {page}
+box.signature
+  English: signature
+  text: podpis
+box.name
+  English: name
+  text: imię i nazwisko
+box.date
+  English: date
+  text: data
+box.initials
+  English: initials
+  text: inicjały
+# What stands in the box can follow, after a colon.
+box.own
+  English: Box {number}, page {page}: {type} (yours)
+  text: Pole {number}, strona {page}: {type} (Twoje)
+box.other
+  English: Box {number}, page {page}: {type} of {name}
+  text: Pole {number}, strona {page}: {type}, {name}
+box.drawn
+  English: drawn signature
+  text: podpis odręczny
+signing.will_be_added
+  English: What will be added and recorded
+  text: Co zostanie dodane i zapisane
+signing.adds_page
+  English: A signature page will be added at the end.
+  text: Na końcu zostanie dodana strona z podpisami.
+signing.all_boxes
+  English: All {count} boxes
+  text: Wszystkie pola: {count}
+# {count} is how many pages there are, and {pages} names them, for example 1, 3.
+signing.filled_in_by
+  English one: {name} filled in {type} on page {pages}: {answer}
+  English other: {name} filled in {type} on pages {pages}: {answer}
+  one: {name}, {type}, na stronie {pages}: {answer}
+  few: {name}, {type}, na stronach {pages}: {answer}
+  many: {name}, {type}, na stronach {pages}: {answer}
+signing.you_fill_in
+  English: What you fill in here. The certificate lists it with your name.
+  text: To, co tu wpiszesz. Certyfikat pokaże to razem z Twoim imieniem i nazwiskiem.
+signing.others_fill_in
+  English: Boxes of others that are still empty are filled in when those people sign. The finished PDF shows them.
+  text: Puste jeszcze pola innych osób zostaną wypełnione, gdy te osoby będą podpisywać. Pokaże je gotowy PDF.
+signing.printed_date
+  English: Printed signing date: {date}.
+  text: Drukowana data podpisu: {date}.
+signing.codes
+  English: If the PDF cannot print some letters in a name, those letters appear as codes instead.
+  text: Jeśli w pliku PDF nie da się wydrukować niektórych liter nazwiska, zamiast nich pojawią się kody.
+signing.signers
+  English: Signers: {signed} of {count} signed
+  text: Podpisało: {signed} z {count}
+# What is known about one person. It follows the name and a colon.
+people.waiting
+  English: waiting for their turn
+  text: czeka na swoją kolej
+people.invited
+  English: signing link available
+  text: link do podpisu jest dostępny
+people.viewed
+  English: document offered for download
+  text: dokument udostępniony do pobrania
+people.signed
+  English: signed
+  text: podpis złożony
+people.signed_at
+  English: signed on {time}
+  text: podpis złożony: {time}
+people.signed_typed
+  English: signed; typed signature: {signature} on {time}
+  text: podpis złożony; wpisany podpis: {signature}, {time}
+people.signed_drawn
+  English: signed; drawn signature on {time}
+  text: podpis złożony; podpis odręczny, {time}
+people.declined
+  English: declined
+  text: odmowa podpisu
+signing.your_signature
+  English: Your signature
+  text: Twój podpis
+signing.method
+  English: Signature method
+  text: Sposób podpisania
+signing.type_name
+  English: Type your name
+  text: Wpisz imię i nazwisko
+signing.draw
+  English: Draw your signature
+  text: Narysuj podpis
+signing.your_name
+  English: Your name
+  text: Twoje imię i nazwisko
+signing.name_hint
+  English: Use Latin, Greek or Cyrillic letters. If your name cannot be printed, draw your signature.
+  text: Użyj liter łacińskich, greckich lub cyrylicy. Jeśli Twojego nazwiska nie da się wydrukować, narysuj podpis.
+signing.draw_hint
+  English: Draw in the white area with your finger or pointer. Draw a continuous mark, not just a tap.
+  text: Rysuj w białym polu palcem lub myszą. Narysuj ciągłą linię, samo dotknięcie nie wystarczy.
+signing.drawing_area
+  English: Signature drawing area
+  text: Pole do narysowania podpisu
+signing.draw_larger
+  English: Draw your signature larger.
+  text: Narysuj większy podpis.
+signing.drawing_interrupted
+  English: The drawing area changed size or the stroke was interrupted. Your drawing is still here. Start another stroke to continue.
+  text: Pole rysowania zmieniło rozmiar albo przerwano linię. Twój rysunek nadal tu jest. Aby kontynuować, zacznij nową linię.
+signing.clear_drawing
+  English: Clear drawing
+  text: Wyczyść rysunek
+signing.check_date
+  English: Check the printed date
+  text: Sprawdź drukowaną datę
+signing.sign
+  English: Sign document
+  text: Podpisz dokument
+signing.decline_title
+  English: Decline to sign
+  text: Odmowa podpisu
+signing.decline_note
+  English: Declining ends the request for everyone and cannot be undone. Any reason you give goes on the record.
+  text: Odmowa kończy proces podpisywania dla wszystkich i nie można jej cofnąć. Jeśli podasz powód, zostanie on zapisany.
+signing.reason
+  English: Reason (optional)
+  text: Powód (nieobowiązkowo)
+signing.confirm_decline
+  English: Confirm decline
+  text: Potwierdź odmowę
+signing.cancel
+  English: Cancel
+  text: Anuluj
+signing.decline
+  English: Decline
+  text: Odmów podpisu
+signing.sending
+  English: Sending…
+  text: Wysyłanie…
+signing.nothing_sent
+  English: Nothing was sent.
+  text: Nic nie wysłano.
+signing.nothing_sent_check
+  English: Nothing was sent. Check what you filled in, as the document shows it now, and sign again.
+  text: Nic nie wysłano. Sprawdź wpisane dane tak, jak teraz pokazuje je dokument, i podpisz ponownie.
+signing.document_changed
+  English: The document has changed. Reload it before signing.
+  text: Dokument się zmienił. Przed podpisaniem wczytaj go ponownie.
+signing.date_changed
+  English: The printed date changed from {before} to {now}. Check the new date and press Sign document again.
+  text: Drukowana data zmieniła się z {before} na {now}. Sprawdź nową datę i ponownie naciśnij przycisk Podpisz dokument.
+signing.check_date_first
+  English: Check the new printed date before signing.
+  text: Przed podpisaniem sprawdź nową drukowaną datę.
+signing.cannot_print_name
+  English: Your typed name cannot be printed using the available letters. Draw your signature instead. Your typed name is still here if you switch back.
+  text: Wpisanego nazwiska nie da się wydrukować dostępnymi literami. Zamiast tego narysuj podpis. Wpisane nazwisko nadal tu jest, jeśli zechcesz do niego wrócić.
+signing.confirm_name
+  English: Confirm the different typed name before signing.
+  text: Przed podpisaniem potwierdź, że wpisane nazwisko ma być inne.
+signing.name_refused
+  English: Your typed signature was refused. Type your name in Latin, Greek or Cyrillic letters, or choose to draw it.
+  text: Wpisany podpis nie został przyjęty. Wpisz imię i nazwisko literami łacińskimi, greckimi lub cyrylicą albo wybierz rysowanie podpisu.
+signing.drawing_refused
+  English: Your drawing could not be accepted. Clear it and draw again, or type your name instead.
+  text: Rysunek nie został przyjęty. Wyczyść go i narysuj ponownie albo wpisz imię i nazwisko.
+signing.ready_sentence
+  English: Ready to sign.
+  text: Można podpisać.
+
+# --- The bar at the bottom: what comes next ---------------------------------
+
+# A few words each. The next step stands on the bar, and all of them stand above the button, with a full stop after each.
+bar.name
+  English: What comes next
+  text: Co dalej
+bar.next
+  English: Next
+  text: Dalej
+step.read
+  English one: Read {count} page
+  English other: Read {count} pages
+  one: Przeczytaj {count} stronę
+  few: Przeczytaj {count} strony
+  many: Przeczytaj {count} stron
+step.read_more
+  English one: Read {count} more page
+  English other: Read {count} more pages
+  one: Przeczytaj jeszcze {count} stronę
+  few: Przeczytaj jeszcze {count} strony
+  many: Przeczytaj jeszcze {count} stron
+step.add_signature
+  English: Add your signature
+  text: Dodaj swój podpis
+step.agree
+  English: Tick the box to agree
+  text: Zaznacz pole, aby wyrazić zgodę
+step.confirm_name
+  English: Confirm the different typed name
+  text: Potwierdź inne wpisane nazwisko
+step.wait_for_page
+  English: Wait for the page to display
+  text: Poczekaj, aż strona się wyświetli
+step.check_date
+  English: Check the new printed date
+  text: Sprawdź nową drukowaną datę
+step.ready
+  English: Ready to sign
+  text: Można podpisać
+# {question} is what the sender asks, in quotation marks.
+step.tick
+  English: Tick {question}
+  text: Zaznacz {question}
+step.tick_more
+  English: Tick {question} and {count} more
+  text: Zaznacz {question} i uzupełnij pozostałe pola: {count}
+step.fill_in
+  English: Fill in {question}
+  text: Wypełnij {question}
+step.fill_in_more
+  English: Fill in {question} and {count} more
+  text: Wypełnij {question} i pozostałe pola: {count}
+step.initials
+  English: Fill in your initials
+  text: Wpisz swoje inicjały
+step.complete_date
+  English: Complete the date for {question}, or empty it
+  text: Dokończ datę w polu {question} albo ją usuń
+step.correct
+  English: Correct what you filled in
+  text: Popraw wpisane dane
+step.wait_for_check
+  English: Wait until what you filled in is checked
+  text: Poczekaj na sprawdzenie wpisanych danych
+
+# --- What signers fill in ---------------------------------------------------
+
+asking.title
+  English: To fill in
+  text: Do wypełnienia
+asking.all
+  English: Fill in everything that does not say it can stay empty.
+  text: Wypełnij wszystko, przy czym nie napisano, że może zostać puste.
+asking.who_sees
+  English: Before you start: every signer and the sender get the finished PDF and its certificate. Both show what you fill in here, together with your name.
+  text: Zanim zaczniesz: każda podpisująca osoba i nadawca otrzymają gotowy PDF oraz certyfikat. Jedno i drugie pokaże to, co tu wpiszesz, razem z Twoim imieniem i nazwiskiem.
+asking.later_signers
+  English: People who sign after you already see it before they sign. People who sign at the same time as you see it when the document is finished.
+  text: Osoby podpisujące po Tobie zobaczą to już przed swoim podpisem. Osoby podpisujące w tym samym czasie zobaczą to, gdy dokument będzie gotowy.
+# The quotation marks of your language, around a question or an answer.
+asking.quoted
+  English: “{text}”
+  text: „{text}”
+# An amount of money. {symbol} is for example £.
+asking.in_currency
+  English: {question}, in {symbol}
+  text: {question}, w {symbol}
+asking.can_stay_empty
+  English: Can stay empty.
+  text: Może zostać puste.
+asking.has_to_be_ticked
+  English: Has to be ticked.
+  text: Musi być zaznaczone.
+# In a language that writes amounts with a comma, write 1250,50 here. The page then takes both.
+asking.amount_example
+  English: For example 1250.50.
+  text: Na przykład 1250,50.
+asking.up_to
+  English: Up to {count} letters.
+  text: Najwięcej znaków: {count}.
+asking.on_pages
+  English one: On page {pages}.
+  English other: On pages {pages}.
+  one: Na stronie {pages}.
+  few: Na stronach {pages}.
+  many: Na stronach {pages}.
+asking.show
+  English: Show
+  text: Pokaż
+# The full name of the button "Show", for people who cannot see where it stands.
+asking.show_on_page
+  English: Show on the page: {question}
+  text: Pokaż na stronie: {question}
+asking.your_initials
+  English: Your initials
+  text: Twoje inicjały
+asking.initials_hint
+  English: 1 to 5 letters, typed once.
+  text: Od 1 do 5 liter, wpisane raz.
+asking.check_again
+  English: Check again
+  text: Sprawdź ponownie
+asking.checking
+  English: Checking what will be printed…
+  text: Sprawdzanie, co zostanie wydrukowane…
+asking.as_printed
+  English: The document shows what will be printed.
+  text: Dokument pokazuje, co zostanie wydrukowane.
+asking.not_checked
+  English: What you filled in could not be checked yet, and it is still here.
+  text: Wpisanych danych nie udało się jeszcze sprawdzić, ale nadal tu są.
+asking.too_long
+  English: {question} can have at most {most} letters. This has {count}.
+  text: {question} może mieć najwyżej znaków: {most}. Teraz ma: {count}.
+asking.printed_as
+  English: Printed as: {text}
+  text: W druku: {text}
+# What somebody else filled in.
+answer.ticked
+  English: ticked
+  text: zaznaczone
+answer.not_ticked
+  English: not ticked
+  text: niezaznaczone
+answer.empty
+  English: left empty
+  text: puste
+
+# --- Why the service refused something ---------------------------------------
+
+# {question} is what the sender asks, in quotation marks.
+refused.letters
+  English: Type a name using supported letters without symbols, or draw your signature.
+  text: Wpisz imię i nazwisko obsługiwanymi literami, bez symboli, albo narysuj podpis.
+refused.name_too_long
+  English: The typed name is too long to print clearly. Use a shorter name, draw your signature, or ask the sender for a larger box.
+  text: Wpisane nazwisko jest za długie, by wydrukować je czytelnie. Użyj krótszego, narysuj podpis albo poproś nadawcę o większe pole.
+refused.does_not_fit
+  English: The text does not fit at a readable size. Use a shorter name or a larger box.
+  text: Tekst nie mieści się w czytelnym rozmiarze. Użyj krótszego nazwiska albo większego pola.
+refused.send_png
+  English: Submit a PNG image or draw your signature again.
+  text: Prześlij obraz PNG albo narysuj podpis ponownie.
+refused.draw_smaller
+  English: Draw a smaller signature image and try again.
+  text: Narysuj mniejszy podpis i spróbuj ponownie.
+refused.draw_again
+  English: Draw your signature again or submit a valid, visible PNG image.
+  text: Narysuj podpis ponownie albo prześlij prawidłowy, widoczny obraz PNG.
+refused.draw_larger
+  English: Draw your signature larger with a clear, dark stroke.
+  text: Narysuj większy podpis wyraźną, ciemną linią.
+refused.reload
+  English: Reload the document before signing.
+  text: Przed podpisaniem wczytaj dokument ponownie.
+refused.plain
+  English: Use plain text
+  text: Użyj zwykłego tekstu
+refused.one_line
+  English: Use plain text on one line
+  text: Użyj zwykłego tekstu w jednym wierszu
+refused.answer_plain
+  English: {question}: Use plain text
+  text: {question}: użyj zwykłego tekstu
+refused.answer_one_line
+  English: {question}: Use plain text on one line
+  text: {question}: użyj zwykłego tekstu w jednym wierszu
+refused.answer_too_long
+  English: {question} can have at most {count} letters
+  text: {question} może mieć najwyżej znaków: {count}
+refused.answer_marks
+  English: {question} has a letter with more than 30 accents or other marks
+  text: {question} zawiera literę, która ma ponad 30 akcentów lub innych znaków
+refused.answer_missing
+  English: {question} has to be filled in
+  text: Pole {question} musi być wypełnione
+refused.answer_date
+  English: {question}: Give a date that exists, as year, month and day, for example 2027-01-31
+  text: {question}: podaj istniejącą datę w kolejności rok, miesiąc, dzień, na przykład 2027-01-31
+# As above: with a comma, write "digits only and a comma before ..." and 1250,50.
+refused.answer_amount
+  English: {question}: Write the amount with digits only and a point before the pennies or cents, for example 1250.50
+  text: {question}: wpisz kwotę samymi cyframi, z przecinkiem przed pensami lub centami, na przykład 1250,50
+refused.answer_total
+  English: Everything that is printed can have at most {count} letters, counted in every place. Make the text for {question} shorter
+  text: Wszystkie drukowane teksty mogą mieć razem najwyżej znaków: {count}, licząc każde miejsce. Skróć tekst w polu {question}
+refused.answer_room
+  English: The text for {question} does not fit in its place on the document. Make it shorter
+  text: Tekst w polu {question} nie mieści się w swoim miejscu w dokumencie. Skróć go
+refused.answer_tick
+  English: {question} has to be ticked
+  text: Pole {question} musi być zaznaczone
+refused.initials
+  English: Type your initials with 1 to {count} Latin, Greek or Cyrillic letters
+  text: Wpisz swoje inicjały, używając liter łacińskich, greckich lub cyrylicy. Może ich być od 1 do {count}
+refused.initials_room
+  English: Your initials are too wide for the box on page {page}. Type fewer letters
+  text: Twoje inicjały są za szerokie na pole na stronie {page}. Wpisz mniej liter
+# What a refusal is about. It stands in front of the refusal, with a colon.
+about.name
+  English: Your name
+  text: Twoje imię i nazwisko
+about.drawing
+  English: Signature drawing
+  text: Rysunek podpisu
+about.different_name
+  English: Different name confirmation
+  text: Potwierdzenie innego nazwiska
+about.agreement
+  English: Agreement
+  text: Zgoda
+about.reason
+  English: Reason
+  text: Powód
+about.printed_date
+  English: Printed date
+  text: Drukowana data
+about.document
+  English: Document
+  text: Dokument
+about.other_answers
+  English: What others filled in
+  text: Dane wpisane przez inne osoby
+
+# --- The page with the signed files -----------------------------------------
+
+files.about
+  English: Signed files for {name}, sender named in the request: {sender}
+  text: Podpisane pliki, odbiorca: {name}. Nadawca podany w prośbie: {sender}
+files.times
+  English: Completion recorded {completed}. Download by {expires}.
+  text: Ukończenie zapisano: {completed}. Pobierz do: {expires}.
+files.proof_note
+  English: The separate Ed25519 proof shows that the holder of this service’s proof key signed the fingerprints of the exact original document, presented PDF, sealed PDF and certificate together with the completion time recorded by the service. It does not show when or whether the files were sent to anyone.
+  text: Osobny dowód Ed25519 pokazuje, że posiadacz klucza dowodowego tego serwisu podpisał odciski cyfrowe dokładnie tego oryginału, przedstawionego pliku PDF, zapieczętowanego pliku PDF i certyfikatu razem z czasem ukończenia zapisanym przez serwis. Nie pokazuje, kiedy ani czy pliki zostały komukolwiek wysłane.
+files.sealed
+  English: Signed document (PDF)
+  text: Podpisany dokument (PDF)
+files.certificate
+  English: Certificate (PDF)
+  text: Certyfikat (PDF)
+files.proof
+  English: Proof (JSON)
+  text: Dowód (JSON)
+files.size
+  English: {size} KiB
+  text: {size} KiB
+files.download
+  English: Download {file}
+  text: Pobierz: {file}
+files.matches
+  English: File matches the recorded hash. Download requested.
+  text: Plik zgadza się z zapisanym odciskiem cyfrowym. Rozpoczęto pobieranie.
+
+# --- Emails -----------------------------------------------------------------
+
+email.invitation_subject
+  English: Sign {title} — named sender: {sender}
+  text: Podpisz {title} — podany nadawca: {sender}
+# The message of the sender follows on a line of its own.
+email.invitation
+  English: A signing request for {title} names {sender} as the sender and asks you to sign.
+  text: W prośbie o podpisanie dokumentu {title} jako nadawcę podano: {sender}. Nadawca prosi Cię o podpis.
+email.open
+  English: Open the document to sign
+  text: Otwórz dokument do podpisu
+# {subject} is email.invitation_subject.
+email.reminder_subject
+  English: Reminder: {subject}
+  text: Przypomnienie: {subject}
+email.sign_until
+  English: You can sign it until {time} UTC.
+  text: Możesz podpisać do: {time} UTC.
+email.can_decline
+  English: You do not want to sign? You can decline on the same page, then the reminders stop.
+  text: Nie chcesz podpisać? Możesz odmówić na tej samej stronie, a przypomnienia się skończą.
+email.outcome_subject
+  English: Signature request update
+  text: Nowa informacja o prośbie o podpis
+email.completed
+  English: The service has recorded all required signatures and prepared the completed files for {title}.
+  text: Serwis zapisał wszystkie wymagane podpisy i przygotował gotowe pliki dokumentu {title}.
+email.download_by
+  English: Download your signed files using the link below by {time}.
+  text: Podpisane pliki możesz pobrać, korzystając z linku poniżej, do: {time}.
+email.link_expired
+  English: The 90-day download link has expired. Please contact the sender for a copy.
+  text: Link do pobrania, ważny 90 dni, wygasł. Poproś nadawcę o kopię.
+email.sealed_hash
+  English: Sealed PDF SHA-256: {hash}
+  text: SHA-256 zapieczętowanego pliku PDF: {hash}
+email.certificate_hash
+  English: Certificate SHA-256: {hash}
+  text: SHA-256 certyfikatu: {hash}
+email.download
+  English: Download your signed files
+  text: Pobierz podpisane pliki
+email.declined
+  English: A decline was recorded for {title}. The signing request has ended.
+  text: Zapisano odmowę podpisu dokumentu {title}. Proces podpisywania został zakończony.
+email.no_pdf
+  English: We could not produce a signed PDF for {title}. The signing request has ended. Please contact the sender named in the request ({sender}) for more information.
+  text: Nie udało się nam utworzyć podpisanego pliku PDF dokumentu {title}. Proces podpisywania został zakończony. Więcej informacji uzyskasz od nadawcy podanego w prośbie ({sender}).
+email.cancelled
+  English: The signing request for {title} was cancelled. Please contact the sender named in the request ({sender}) for more information.
+  text: Prośba o podpisanie dokumentu {title} została anulowana. Więcej informacji uzyskasz od nadawcy podanego w prośbie ({sender}).
+email.expired
+  English: The signing deadline for {title} has passed. The request has expired.
+  text: Minął termin na podpisanie dokumentu {title}. Prośba o podpis wygasła.

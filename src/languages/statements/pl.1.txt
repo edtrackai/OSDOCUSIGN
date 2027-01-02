@@ -1,0 +1,18 @@
+# What somebody agrees to, in Polish. Read docs/translating.md first: these words need more than one person.
+state: draft, written by a machine, nobody has confirmed it
+
+statement.ordinary
+  English: I confirm that I am {name}, that I have read and agree to this document, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.
+  text: Potwierdzam, że nazywam się {name}, że przeczytałem lub przeczytałam ten dokument i zgadzam się z nim oraz że mój podpis elektroniczny ma być moim prawnie wiążącym podpisem, tak samo jak podpis na papierze.
+statement.answers
+  English: I confirm that I am {name}, that I have read and agree to this document together with what other signers filled in and was shown to me, that what I filled in is correct, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.
+  text: Potwierdzam, że nazywam się {name}, że przeczytałem lub przeczytałam ten dokument razem z pokazanymi mi danymi, które wpisały inne osoby podpisujące, i zgadzam się z nim, że dane wpisane przeze mnie są prawidłowe oraz że mój podpis elektroniczny ma być moim prawnie wiążącym podpisem, tak samo jak podpis na papierze.
+statement.name
+  English: I confirm that the typed signature differs from the name on this invitation ({name}), and I intend to use it as my signature.
+  text: Potwierdzam, że wpisany podpis różni się od imienia i nazwiska w tym zaproszeniu ({name}), i chcę użyć go jako swojego podpisu.
+note.not_translated
+  English: The document itself is not translated. If you do not understand it, do not sign. Ask the sender or somebody you trust.
+  text: Sam dokument nie jest przetłumaczony. Jeśli go nie rozumiesz, nie podpisuj. Zapytaj nadawcę albo kogoś, komu ufasz.
+note.records
+  English: The certificate records the name and email on the invitation, the internet address and browser details reported when you respond (if available), and the times recorded by the service. The service does not check your identity.
+  text: Certyfikat zawiera imię i nazwisko oraz adres e-mail z zaproszenia, adres internetowy i dane przeglądarki przesłane z Twoją odpowiedzią (jeśli są dostępne) oraz czasy zapisane przez serwis. Serwis nie sprawdza Twojej tożsamości.

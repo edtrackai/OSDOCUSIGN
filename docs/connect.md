@@ -376,6 +376,14 @@ The logo goes as it is, as a PNG of at most 200 kB and 600 by 200 pixels, with `
 `PUT /v1/account/look/logo`. Only send a logo that your customer chose and may use. A picture that cannot be used is
 refused with a sentence that you can show them. See [Logo and colour](../README.md#logo-and-colour).
 
+## The language of the people who sign
+
+When the operator has switched on other languages, `PUT /v1/account/language` with `{"language": "pl"}` and the scope `look:manage` sets the one
+that all later requests of a customer use. If your software knows the language of each person, say it with `"language": "pl"` beside their name when it makes the request through
+the API. The office screens and their `start` do not take a language for one person yet. See [Languages](../README.md#languages).
+
+If your software signs on a page of its own, show the words of `consent` and both `notes` of the signing view, and send its `language` back in `consent` with the `version`. For English there are no notes and no `language`.
+
 ## Before you go live
 
 - [ ] The key is only on your server, and each customer has their own `X-Signing-Account`.

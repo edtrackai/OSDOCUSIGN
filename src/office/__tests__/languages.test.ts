@@ -1,8 +1,10 @@
 import { expect, test } from 'vitest';
 import { SENDER_CONFIRMATION, type SignatureRequest } from '../../contract/index.js';
 import { madeLanguages } from '../../languages/__tests__/made.js';
+import { integration, until } from '../../__tests__/integration-fixture.js';
 import { databaseUrl } from '../../store/__tests__/database.js';
-import { officeFixture, refused } from './fixture.js';
+import { signFromLink } from '../../../examples/outside-client/client.mjs';
+import { officeFixture, refused, words } from './fixture.js';
 
 const spoken = (r: SignatureRequest) => Object.fromEntries(r.signers.map(({ key, language }) => [key, language ?? null]));
 
@@ -31,3 +33,21 @@ test.skipIf(!databaseUrl)('the software says a language for each person of a tem
     await refused(ann.call('createOfficeDraft', {}, { documentId: draft.documentId, title: 'Agreement', senderName: 'Example Ltd', signers: [{ ...signer('one'), language: 'pl' }] }), 400, 'invalid_request');
   } finally { await t.close(); }
 }, 30_000);
+
+test.skipIf(!databaseUrl)('the drafts can be tried on this computer up to the finished certificate', async () => {
+  const f = await integration({ SIGNING_LANGUAGES: 'pl,ro' });
+  try {
+    const service = await f.start(), { client } = await f.account(service);
+    expect(await client.getAccountLanguage()).toEqual({ language: 'en-GB', available: ['en-GB', 'pl', 'ro'] });
+    for (const [language, name, statement] of [['pl', 'Polish', 'Potwierdzam, że nazywam się Zoë Łąka, że przeczytałem lub przeczytałam ten dokument'], ['ro', 'Romanian', 'Confirm că sunt Zoë Łąka, că am citit acest document și sunt de acord cu el']] as const) {
+      const document = await client.uploadPdf(f.bytes, 'lease.pdf'), email = language + '@example.com';
+      const { id } = await client.createRequest({ documentId: document.id, title: 'Lease', senderName: 'Example Ltd', signers: [{ key: 'one', name: 'Zoë Łąka', email, order: 1, language }], senderConfirmation: { version: SENDER_CONFIRMATION.version, accepted: true, confirmedBy: 'Software user' } });
+      const view = await signFromLink(await until(() => f.mailbox(email)));
+      expect([view.language, view.consent.text.startsWith(statement)]).toEqual([language, true]);
+      await until(async () => (await client.getRequest(id)).status === 'completed' || undefined);
+      const certificate = (await words(await client.download(id, 'certificate'))).replace(/\s+/g, ' ');
+      expect(certificate).toContain(view.consent.text);
+      expect(certificate).toContain('Language of the page at signing ' + name);
+    }
+  } finally { await f.close(); }
+}, 60_000);
