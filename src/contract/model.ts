@@ -403,13 +403,19 @@ export function signerConsentStatement(signerName: string): string {
 
 /** For every signer of a request in which somebody fills in something. */
 export const ANSWERS_CONSENT_VERSION = '2027-01-02.v2';
-const ConsentVersionSchema = z.enum([SIGNER_CONSENT_VERSION, ANSWERS_CONSENT_VERSION]);
-export function signerConsent(signerName: string, asks: boolean): { version: z.infer<typeof ConsentVersionSchema>; text: string } {
+/** One of the two above. In another language it has the language and a number at the end, for example `2026-12-31.v1/pl.1`. */
+const ConsentVersionSchema = z.string().max(64).regex(/^[\w.-]+(?:\/[a-z]{2,3}\.\d{1,6})?$/, 'Use the version from the view');
+/** The code of a language, for example `pl`. English is `en-GB`. */
+export const LanguageSchema = z.string().regex(/^(?:en-GB|[a-z]{2,3})$/, 'Use the code of a language, for example pl, or en-GB for English');
+/** Words that somebody agrees to. In another language than English, with the English wording that they were translated from. */
+export interface AgreedWords { version: string; text: string; language?: string; english?: { version: string; text: string } }
+export function signerConsent(signerName: string, asks: boolean): { version: string; text: string } {
   return asks ? { version: ANSWERS_CONSENT_VERSION,
     text: `I confirm that I am ${signerName.trim()}, that I have read and agree to this document together with what other signers filled in and was shown to me, that what I filled in is correct, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.` }
     : { version: SIGNER_CONSENT_VERSION, text: signerConsentStatement(signerName) };
 }
 
+export const NAME_DIFFERENCE_VERSION = '2026-12-31.name.v1';
 export function nameDifferenceStatement(signerName:string):string {
   return `I confirm that the typed signature differs from the name on this invitation (${signerName.trim()}), and I intend to use it as my signature.`;
 }
@@ -464,6 +470,8 @@ export const SignerSchema = z.object({
   viewedAt: IsoInstantSchema.nullable(),
   signedAt: IsoInstantSchema.nullable(),
   declinedAt: IsoInstantSchema.nullable(),
+  /** The language of the page for signing and of the emails. Absent for English. */
+  language: LanguageSchema.optional(),
   /** What this signer filled in, by key. Only when one request is read, and only after they signed. */
   answers: z.record(z.string(), AnswerSchema).optional(),
 });
@@ -1170,7 +1178,12 @@ export const SigningViewSchema = z.object({
   earlierLines: z.array(AnswerLineSchema).optional(),
   /** Send it back with the signature. It stands for all answers of earlier signers. */
   earlierAnswersSha256: Sha256Schema.optional(),
+  /** What the signer agrees to, in the language of the page. */
   consent: z.object({ version: ConsentVersionSchema, text: z.string() }),
+  /** The language of the page, when it is not English. Send it back with the signature. */
+  language: LanguageSchema.optional(),
+  /** Only with another language: two notes that stand right above what the signer agrees to. */
+  notes: z.object({ notTranslated: z.string(), records: z.string() }).optional(),
   expiresAt: IsoInstantSchema,
   look: LookSchema.optional(),
 });
@@ -1189,8 +1202,8 @@ export const SubmitSignatureSchema = z
         /** Required when typedName differs from the signer's name after NFKC normalisation, lowercasing, trimming and replacing runs of whitespace with one space. */
         nameDifferenceAccepted: z.literal(true).optional() }).strict(),
     ]),
-    /** The version that the view showed. The other one is refused. */
-    consent: z.object({ version: ConsentVersionSchema, accepted: z.literal(true) }).strict(),
+    /** The version and the language that the view showed. Without a language it is English. Any other pair than the one in use is refused. */
+    consent: z.object({ version: ConsentVersionSchema, language: LanguageSchema.optional(), accepted: z.literal(true) }).strict(),
     ...PreviewAnswersSchema.shape,
     /** The value from the view. Required when the view has one. */
     earlierAnswersSha256: Sha256Schema.optional(),

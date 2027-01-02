@@ -2,6 +2,7 @@ import { createHash, generateKeyPairSync, sign as signProof, randomBytes } from 
 import { database } from '../../store/__tests__/database.js';
 import { createSigningService, realIds } from '../index.js';
 import { layoutAnswers, proposeInitials } from '../../pdf/blanks.js';
+import type { Languages } from '../../languages/languages.js';
 import type { CancellableMailer } from '../../mail/index.js';
 import { EsignError, CreateSignatureRequestSchema, SENDER_CONFIRMATION, SIGNER_CONSENT_VERSION } from '../../contract/index.js';
 import type { EmailMessage, PdfEngine, Caller, Job, BlobStore, Store } from '../../contract/index.js';
@@ -10,7 +11,7 @@ const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex'
 export async function collect(file:import('../../contract/index.js').FileDownload){
   const chunks:Uint8Array[]=[];for await(const piece of file.pieces)chunks.push(piece);return Buffer.concat(chunks);
 }
-export async function fixture(accountStorageBytes?:number,accountEmailsPerDay?:number,mailer?:CancellableMailer) {
+export async function fixture(accountStorageBytes?:number,accountEmailsPerDay?:number,mailer?:CancellableMailer,languages?:Languages) {
   const db=await database();
   const {store,blobs}=db;
   const caller:Caller={accountId:realIds.next('account'),apiKeyId:realIds.next('apiKey'),scopes:[]};
@@ -77,7 +78,7 @@ export async function fixture(accountStorageBytes?:number,accountEmailsPerDay?:n
   const pair=generateKeyPairSync('ed25519');
   const raw=pair.publicKey.export({type:'spki',format:'der'}).subarray(-32);
   const proofSigner={sign:(payload:Uint8Array)=>signProof(null,payload,pair.privateKey).toString('base64url'),keys:()=>[{keyId:digest(raw).slice(0,16),algorithm:'Ed25519' as const,publicKey:raw.toString('base64url'),status:'active' as const}]};
-  const service=createSigningService({store:faultStore,blobs:faultBlobs,pdf,clock,ids:realIds,linkKey,accountStorageBytes,accountEmailsPerDay,proofSigner,baseUrl:'https://example.com',
+  const service=createSigningService({store:faultStore,blobs:faultBlobs,pdf,clock,ids:realIds,linkKey,accountStorageBytes,accountEmailsPerDay,proofSigner,...(languages?{languages}:{}),baseUrl:'https://example.com',
     logger:{info(){},warn(message,fields){warnings.push(message);if(fields)warningFields.push(fields);},error(_message,fields){if(fields)failures.push(fields);}},mailer:mailer??{async send(m,signal){signal?.throwIfAborted();messages.push(m);if(blockedMail)await blockedMail();if(mailFailure){const failure=mailFailure;mailFailure=undefined;throw failure;}}}});
   const doc=await service.uploadDocument(caller,{filename:'document.pdf',bytes:Buffer.from('PDF')});
   const create=(orders:number[],send=true,tx?:import('../../contract/index.js').AccountTx,text?:{title?:string;senderName?:string;message?:string;remindEveryDays?:number|null;expiresInDays?:number})=>service.createRequest(caller,CreateSignatureRequestSchema.parse({

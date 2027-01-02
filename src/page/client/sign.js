@@ -217,7 +217,8 @@ export async function signing(call) {
   window.addEventListener('resize',interruptDrawing);
   button(words('signing.clear_drawing'),drawing,()=>{if(!busy){ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;pointer=null;drawingDirty=false;savedDrawing=null;drawingFeedback.textContent='';saveDraft();update();}});
   // Right above the agreement, so that nobody gets there without passing it.
-  element('p',words('signing.certificate_records'),form);
+  if(view.notes)element('p',view.notes.notTranslated,form);
+  element('p',view.notes?.records??words('signing.certificate_records'),form);
   const consentLabel=element('label',undefined,form);
   const consent=element('input',undefined,consentLabel);consent.type='checkbox';consent.checked=false;
   element('span',view.consent.text,consentLabel);
@@ -231,7 +232,7 @@ export async function signing(call) {
   const submit=button(words('signing.sign'),actions,()=>{
     if(busy||finished||submit.disabled)return;
     const signature=method.value==='typed'?{method:'typed',typedName:typed.value.trim(),...(difference.checked&&!differenceLabel.hidden?{nameDifferenceAccepted:true}:{})}:{method:'drawn',imagePng:canvas.toDataURL('image/png')};
-    return act('submitSignature',{signature,consent:{version:view.consent.version,accepted:true},documentSha256:view.documentSha256,printedDate:view.printedDate,...filling.given(),...(view.earlierAnswersSha256?{earlierAnswersSha256:view.earlierAnswersSha256}:{})},feedback);
+    return act('submitSignature',{signature,consent:{version:view.consent.version,...(view.language?{language:view.language}:{}),accepted:true},documentSha256:view.documentSha256,printedDate:view.printedDate,...filling.given(),...(view.earlierAnswersSha256?{earlierAnswersSha256:view.earlierAnswersSha256}:{})},feedback);
   },true);
   submit.setAttribute('aria-describedby',requirements.id);
   const declinePanel=element('section',undefined,steps);declinePanel.hidden=true;

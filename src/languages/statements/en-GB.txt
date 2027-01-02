@@ -1,0 +1,21 @@
+# What somebody agrees to when they sign, and the two notes right above it, in English.
+# This is the sheet to translate from. The words themselves are in the program (src/contract/model.ts and src/languages/languages.ts),
+# and a test compares them with this file. People have agreed to them, so they are never changed: other words are a new version.
+
+# What everybody agrees to. {name} is the signer.
+statement.ordinary
+  text: I confirm that I am {name}, that I have read and agree to this document, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.
+
+# Instead of the one above, when signers fill something in on the document.
+statement.answers
+  text: I confirm that I am {name}, that I have read and agree to this document together with what other signers filled in and was shown to me, that what I filled in is correct, and that I intend my electronic signature to be my legal signature, in the same way as signing on paper.
+
+# Also, when somebody types another name than the one on the invitation, which is {name}.
+statement.name
+  text: I confirm that the typed signature differs from the name on this invitation ({name}), and I intend to use it as my signature.
+
+# The notes. English pages do not have the first one.
+note.not_translated
+  text: The document itself is not translated. If you do not understand it, do not sign. Ask the sender or somebody you trust.
+note.records
+  text: The certificate records the name and email on the invitation, the internet address and browser details reported when you respond (if available), and the times recorded by the service. The service does not check your identity.

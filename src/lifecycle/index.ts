@@ -1,11 +1,12 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { contacted, evidenceTime, isCompletionFailed, nextReminder, senderStatement, type ContactRecord } from './evidence-state.js';
-import { sayEnglish } from '../languages/index.js';
+import { ENGLISH, sayEnglish } from '../languages/index.js';
+import { noLanguages, statementIn, type Languages } from '../languages/languages.js';
 import { lookColours } from '../look/colours.js';
 import { logoCid, mailDiagnostic, MailDeliveryError, type CancellableMailer } from '../mail/index.js';
 import {
-  EsignError, ID_PREFIX, LIMITS, canBeSeen, SENDER_CONFIRMATION, signerConsent, asksSigners, nameDifferenceStatement, SavePlacementSchema, PreviewAnswersSchema,
+  EsignError, ID_PREFIX, LIMITS, canBeSeen, SENDER_CONFIRMATION, asksSigners, SavePlacementSchema, PreviewAnswersSchema,
   pageUrl, CreateSignatureRequestSchema, PlacementInputSchema, SubmitSignatureSchema, DeclineSchema,
   VoidRequestSchema, ChangeRemindersSchema, ListRequestsQuerySchema, OfficeDraftSchema, CreateRequestFromTemplateSchema, OfficeTemplateDraftSchema, OfficeSendSchema, DocumentSchema, ProofSchema, ProofPayloadSchema, SignedFileSchema,
 } from '../contract/index.js';
@@ -37,7 +38,7 @@ const parse = <T>(schema: {safeParse(v:unknown): {success:true;data:T}|{success:
 };
 export interface Dependencies {
   store: Store; blobs: BlobStore; pdf: PdfEngine; mailer: CancellableMailer; clock: Clock;
-  ids: IdGenerator; logger: Logger; linkKey: string | Uint8Array; baseUrl: string; accountStorageBytes?: number; accountEmailsPerDay?:number; proofSigner:ProofSigner; pdfSigner?:PdfSigner;
+  ids: IdGenerator; logger: Logger; linkKey: string | Uint8Array; baseUrl: string; accountStorageBytes?: number; accountEmailsPerDay?:number; proofSigner:ProofSigner; pdfSigner?:PdfSigner; languages?:Languages;
 }
 export type AtomicSigningService = Omit<SigningService,'runInviteSigner'|'runRemindSigner'|'runNotifyOutcome'|'runFinalise'> & {
   runInviteSigner(job:Extract<Job,{kind:'invite_signer'}>,signal?:AbortSignal,tries?:number):Promise<void>;
@@ -47,7 +48,9 @@ export type AtomicSigningService = Omit<SigningService,'runInviteSigner'|'runRem
   recordCompletionFailed(job:FinaliseJob):Promise<void>;
   uploadDocument(caller:Caller,input:{filename:string;bytes:Uint8Array},answer?:import('../store/index.js').UploadAnswer):Promise<Document>;
 };
-export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,linkKey,baseUrl,accountStorageBytes=5120*1024*1024,accountEmailsPerDay=1000,proofSigner,pdfSigner}: Dependencies): AtomicSigningService {
+export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,linkKey,baseUrl,accountStorageBytes=5120*1024*1024,accountEmailsPerDay=1000,proofSigner,pdfSigner,languages=noLanguages}: Dependencies): AtomicSigningService {
+  /** The language of somebody's page and emails. One that was switched off in the meantime is English again. */
+  const languageOf = (s: Signer) => s.language === undefined ? undefined : languages.get(s.language);
   const now = () => clock.now().toISOString();
   const after = (ms: number) => new Date(clock.now().getTime()+ms).toISOString();
   // Every caller goes through these three. For an office sender, somebody else's record does not exist.
@@ -805,8 +808,9 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       const asks=asksSigners(r.request.placement),{inputs,initialsBoxes}=askedOf(r,s);
       const earlier=asks?earlierAnswers(r,s,await tx.listEvidence(r.request.id)):undefined;
       const before=(person:Signer)=>earlier?.given.find(each=>each.person.id===person.id)?.signature;
+      const language=languageOf(s),{version,text}=statementIn(language,asks?'answers':'ordinary',s.name);
       return {title:r.request.title,senderName:r.request.senderName,message:r.request.message,signerName:s.name,
-        addsSignaturePage:r.request.placement.mode==='signature_page',printedDate,nameDifferenceStatement:nameDifferenceStatement(s.name),
+        addsSignaturePage:r.request.placement.mode==='signature_page',printedDate,nameDifferenceStatement:statementIn(language,'name',s.name).text,
         signers:r.request.signers.map(person=>{const sig=secret(r,person).signature;return {name:person.name,order:person.order,status:person.status,signedAt:person.signedAt,signature:sig?{method:sig.method,typedName:sig.typedName}:null};}),
         documentSha256:d.presentedSha256,pages:d.pages,fields:r.request.placement.mode==='fields'?r.request.placement.fields.filter(f=>f.signerId===s.id).map(f=>({...f,...(f.type==='name'?{text:formatName(s.name)}:f.type==='date'?{text:printedDate}:{})})):[],
         otherFields:r.request.placement.mode==='fields'?r.request.placement.fields.filter(f=>f.signerId!==s.id).map(f=>{
@@ -822,7 +826,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
           })),
           earlierLines:earlier.given.flatMap(each=>pdf.layoutAnswers(each.inputs,each.initialsBoxes,{answers:each.signature.answers,initials:each.signature.initials},false).lines),
           earlierAnswersSha256:earlier.sha256}:{}),
-        consent:signerConsent(s.name,asks),expiresAt:r.request.expiresAt!};
+        consent:{version,text},...(language?{language:language.code,notes:language.notes}:{}),expiresAt:r.request.expiresAt!};
     },true),
     readSigningDocument: (id,t,o)=>readLinkDocument(id,t,o),
     previewAnswers:(id,t,input)=>link(id,t,'sign',async(_tx,r,s)=>{
@@ -834,7 +838,12 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         if(s.status!=='viewed')throw new EsignError('document_not_opened');
         const parsed=parse(SubmitSignatureSchema,input),asks=asksSigners(r.request.placement);
         const reload=(path:string)=>new EsignError('invalid_request',{issues:[{path,message:'Reload the document before signing.'}]});
-        if(parsed.consent.version!==signerConsent(s.name,asks).version)throw reload('consent.version');
+        // The words come from here and never from the browser. What counts is the language in which the button was pressed,
+        // also when another window has changed the one that is stored.
+        const language=parsed.consent.language===undefined?undefined:languages.get(parsed.consent.language);
+        if(parsed.consent.language!==undefined&&parsed.consent.language!==ENGLISH&&!language)throw reload('consent.language');
+        const consent=statementIn(language,asks?'answers':'ordinary',s.name);
+        if(parsed.consent.version!==consent.version)throw reload('consent.version');
         const earlierAnswersSha256=asks?earlierAnswers(r,s,await tx.listEvidence(id)).sha256:undefined;
         if(parsed.earlierAnswersSha256!==earlierAnswersSha256)throw reload('earlierAnswersSha256');
         // Everything that can be refused is refused before the drawing is looked at.
@@ -845,7 +854,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         if(parsed.signature.method==='typed'&&fold(parsed.signature.typedName)!==fold(s.name)&&!parsed.signature.nameDifferenceAccepted)throw new EsignError('typed_name_differs');
         if(parsed.documentSha256!==r.request.hashes.presented) throw new EsignError('invalid_request',{issues:[{path:'documentSha256',message:'Reload the document before signing.'}]});
         const boxes=r.request.placement.mode==='fields'?r.request.placement.fields.filter(f=>f.signerId===s.id&&f.type==='signature'):[];
-        return {parsed,filledIn,consent:signerConsent(s.name,asks),accountId:r.accountId,signerId:s.id,key:await documentKey(tx,r),boxes};
+        return {parsed,filledIn,consent,difference:statementIn(language,'name',s.name),accountId:r.accountId,signerId:s.id,key:await documentKey(tx,r),boxes};
       });
       const sig=checked.parsed.signature;
       const png=sig.method==='drawn'?Buffer.from(sig.imagePng.split(',')[1]!,'base64'):null;
@@ -865,7 +874,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         noReminder(sec);
         s.status='signed';
         const fold=(name:string)=>name.normalize('NFKC').toLowerCase().trim().replace(/\s+/gu,' ');
-        s.signedAt=await evidence(tx,r,'signed',{...o,occurredAt:signedAt,signerId:s.id,signature:{method:sig.method,typedName:sig.method==='typed'?sig.typedName:null,imageSha256:png?hash(png):null,nameDifferenceStatement:sig.method==='typed'&&fold(sig.typedName)!==fold(s.name)?nameDifferenceStatement(s.name):null,...checked.filledIn},statement:{...checked.consent,agreedBy:s.name}});
+        s.signedAt=await evidence(tx,r,'signed',{...o,occurredAt:signedAt,signerId:s.id,signature:{method:sig.method,typedName:sig.method==='typed'?sig.typedName:null,imageSha256:png?hash(png):null,nameDifferenceStatement:sig.method==='typed'&&fold(sig.typedName)!==fold(s.name)?checked.difference.text:null,...checked.filledIn},statement:{version:checked.consent.version,text:checked.consent.text,agreedBy:s.name}});
         await advance(tx,r);
         await event(tx,r,'request.signer_signed',s.signedAt,s.id);
         await tx.updateRequest(r);

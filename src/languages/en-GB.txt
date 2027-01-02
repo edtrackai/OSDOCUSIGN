@@ -286,6 +286,7 @@ signing.drawing_interrupted
   text: The drawing area changed size or the stroke was interrupted. Your drawing is still here. Start another stroke to continue.
 signing.clear_drawing
   text: Clear drawing
+# In other languages this stands in the folder statements, because it is confirmed together with what people agree to.
 signing.certificate_records
   text: The certificate records the name and email on the invitation, the internet address and browser details reported when you respond (if available), and the times recorded by the service. The service does not check your identity.
 signing.check_date

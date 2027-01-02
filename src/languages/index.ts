@@ -5,6 +5,9 @@ import { speaker, type Say, type Texts } from './say.mjs';
 export const ENGLISH = 'en-GB';
 const plurals = ['zero', 'one', 'two', 'few', 'many', 'other'];
 type Forms = Record<string, string>;
+const aboutFile = /^(name|state): (.*\S)\s*$/;
+/** What stands at the top of a file, before the first text: the name of the language in its own words, and whether people have confirmed it. */
+export const headerOf = (file: string): { name?: string; state?: string } => Object.fromEntries((file.split(/^[a-z]+\./m)[0]!).split(/\r?\n/).flatMap(line => { const [, what, value] = aboutFile.exec(line) ?? []; return what ? [[what, value]] : []; }));
 
 /**
  * Reads a file with texts. Each has a name at the start of a line, and moved in below it its words, or one line for each
@@ -15,7 +18,7 @@ function entriesOf(file: string): Record<string, Forms> {
   let name: string | undefined;
   for (const [index, line] of file.split(/\r?\n/).entries()) {
     const fail = (why: string): never => { throw new Error(`Line ${index + 1}: ${why}`); };
-    if (!line.trim() || line.startsWith('#')) continue;
+    if (!line.trim() || line.startsWith('#') || name === undefined && aboutFile.test(line)) continue;
     if (/^\S/.test(line)) {
       name = /^[a-z]+\.[a-z_]+$/.test(line.trimEnd()) ? line.trimEnd() : fail('This is not the name of a text: ' + line);
       if (Object.hasOwn(entries, name)) fail('This text is there twice: ' + name);
@@ -52,6 +55,8 @@ export function unwanted(words: string): string | undefined {
   if (/:\/\/|@|\bwww\.|[\p{L}\d-]{2,}\.\p{L}{2,}/iu.test(words)) return 'something like a web or email address, or no space after a full stop';
   return words === words.normalize('NFC') ? undefined : 'letters that are put together from several signs';
 }
+/** In another language, this stands with the statements. */
+const apart = new Set(['signing.certificate_records']);
 const places = (words: string) => new Set([...words.matchAll(/\{([^{}]*)\}/g)].map(([, place]) => place!));
 
 /**
@@ -67,6 +72,7 @@ export function readTranslation(language: string, file: string, from: Texts = en
   for (const [name, forms] of Object.entries(entries)) {
     const fault = (why: string) => { faults.push(`${name}: ${why}`); }, before = faults.length;
     if (!Object.hasOwn(from, name)) { fault('there is no text with this name'); continue; }
+    if (apart.has(name)) { fault('this belongs to the statements, in the folder of its own'); continue; }
     const now = from[name]!, words = wordsOf(forms), old = Object.entries(forms).filter(([form]) => form.startsWith('English'));
     const given = typeof words === 'string' ? { text: words } : words, sentences = typeof now === 'string' ? [now] : Object.values(now);
     if (!old.length) fault('the English words are missing that it was made from');
@@ -89,7 +95,7 @@ export function readTranslation(language: string, file: string, from: Texts = en
     if (changed && old.length) outdated.push(name);
     else if (faults.length === before) texts[name] = words;
   }
-  return { texts, faults, outdated, missing: Object.keys(from).filter(name => !Object.hasOwn(entries, name)) };
+  return { texts, faults, outdated, missing: Object.keys(from).filter(name => !Object.hasOwn(entries, name) && !apart.has(name)) };
 }
 
 export const english: Texts = readTexts(readFileSync(new URL(`./${ENGLISH}.txt`, import.meta.url), 'utf8'));

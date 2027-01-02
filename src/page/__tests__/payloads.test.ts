@@ -508,6 +508,18 @@ it('keeps a stale placement draft until the sender chooses which version to save
   expect(SavePlacementSchema.parse(sends[1]).placement).toEqual({mode:'fields',fields:[{signer:'first',type:'signature',page:1,x:12,y:12,width:120,height:36}]});
 });
 
+it('shows the notes that belong to a statement in another language right above it, and sends its language back',async()=>{
+  const {call}=fakeLink(),sent:unknown[]=[],notes={notTranslated:'Note one',records:'Note two'},agreed={version:'2026-12-31.v1/pl.1',text:'Words in Polish'};
+  await signing(async(name,body)=>{if(name==='submitSignature')sent.push(body);const answer=await call(name,body);return name==='openSigning'?{...answer as object,language:'pl',notes,consent:agreed}:answer;});
+  const shown=ui.elements.map(n=>n.textContent),first=shown.indexOf('Note one');
+  expect(shown.slice(first,first+2)).toEqual(['Note one','Note two']);
+  expect(shown.indexOf('Words in Polish')).toBeGreaterThan(first);
+  expect(shown.some(text=>text.startsWith('The certificate records'))).toBe(false);
+  control('Your name').value=view.signerName;await control('Your name').fire('input');
+  await consent();await click('Sign document');
+  expect(sent).toMatchObject([{consent:{version:agreed.version,language:'pl',accepted:true}}]);
+});
+
 it('shows the exact name difference statement provided by the service',async()=>{
   const {call}=fakeLink();await signing(call);
   control('Your name').value='Another name';await control('Your name').fire('input');
