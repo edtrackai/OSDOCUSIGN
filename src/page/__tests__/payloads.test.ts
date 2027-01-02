@@ -520,6 +520,22 @@ it('shows the notes that belong to a statement in another language right above i
   expect(sent).toMatchObject([{consent:{version:agreed.version,language:'pl',accepted:true}}]);
 });
 
+it('sends the language and the version of the words on the page, also when another window has chosen a language since',async()=>{
+  const {call}=fakeLink(),sent:{consent:object}[]=[];let opened=0;
+  const shown=(code:string)=>({language:code,notes:{notTranslated:'Note '+code,records:'Records '+code},nameDifferenceStatement:'Other name '+code,consent:{version:'2026-12-31.v1/'+code+'.1',text:'Words '+code}});
+  await signing(async(name,body)=>{
+    if(name==='submitSignature'){sent.push(body as {consent:object});if(sent.length===1)throw {code:'date_changed'};}
+    const answer=await call(name,body);return name==='openSigning'?{...answer as object,...shown(opened++?'ro':'pl')}:answer;
+  });
+  control('Your name').value=view.signerName;await control('Your name').fire('input');
+  await consent();await click('Sign document');
+  expect(opened).toBe(2);
+  const texts=ui.elements.map(n=>n.textContent);
+  expect([texts.includes('Words pl'),texts.includes('Other name pl'),texts.some(text=>/ ro$/.test(text))]).toEqual([true,true,false]);
+  await consent();await click('Sign document');
+  expect(sent.map(each=>each.consent)).toEqual(Array(2).fill({version:'2026-12-31.v1/pl.1',language:'pl',accepted:true}));
+});
+
 it('shows the exact name difference statement provided by the service',async()=>{
   const {call}=fakeLink();await signing(call);
   control('Your name').value='Another name';await control('Your name').fire('input');

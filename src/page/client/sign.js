@@ -286,7 +286,9 @@ export async function signing(call) {
     try{
       const latest=await call('openSigning');
       if(latest.documentSha256!==view.documentSha256){feedback.textContent=words('signing.document_changed');feedback.focus();return;}
-      view=latest;differenceText.textContent=view.nameDifferenceStatement;dateLine.textContent=words('signing.printed_date',{date:view.printedDate});
+      // The signer agrees to what stands on this page. Its words, version and language stay together, also when another window chose a language since.
+      const {consent:agreed,language,notes,nameDifferenceStatement}=view;
+      view={...latest,consent:agreed,language,notes,nameDifferenceStatement};dateLine.textContent=words('signing.printed_date',{date:view.printedDate});
       for(const entry of dateEntries){const field=view.fields.find(f=>f.id===displayFields[entry.index].id);if(field){Object.assign(displayFields[entry.index],field);entry.item.textContent=entry.description+': '+field.text;}}
       documentView.overlay();datePending=false;
       feedback.textContent=words('signing.date_changed',{before:previous,now:view.printedDate});feedback.focus();
