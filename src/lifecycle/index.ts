@@ -874,7 +874,9 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         noReminder(sec);
         s.status='signed';
         const fold=(name:string)=>name.normalize('NFKC').toLowerCase().trim().replace(/\s+/gu,' ');
-        s.signedAt=await evidence(tx,r,'signed',{...o,occurredAt:signedAt,signerId:s.id,signature:{method:sig.method,typedName:sig.method==='typed'?sig.typedName:null,imageSha256:png?hash(png):null,nameDifferenceStatement:sig.method==='typed'&&fold(sig.typedName)!==fold(s.name)?checked.difference.text:null,...checked.filledIn},statement:{version:checked.consent.version,text:checked.consent.text,agreedBy:s.name}});
+        const differs=sig.method==='typed'&&fold(sig.typedName)!==fold(s.name),{version,language,english}=checked.difference;
+        s.signedAt=await evidence(tx,r,'signed',{...o,occurredAt:signedAt,signerId:s.id,signature:{method:sig.method,typedName:sig.method==='typed'?sig.typedName:null,imageSha256:png?hash(png):null,nameDifferenceStatement:differs?checked.difference.text:null,
+          ...(differs&&language&&english?{nameDifference:{version,language,english}}:{}),...checked.filledIn},statement:{...checked.consent,agreedBy:s.name}});
         await advance(tx,r);
         await event(tx,r,'request.signer_signed',s.signedAt,s.id);
         await tx.updateRequest(r);

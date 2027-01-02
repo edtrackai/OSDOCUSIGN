@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { databaseUrl } from '../../store/__tests__/database.js';
 import { madeLanguages } from '../../languages/__tests__/made.js';
 import { SIGNER_CONSENT_VERSION, type SubmitSignatureInput } from '../../contract/index.js';
-import { fixture, origin } from './fixture.js';
+import { collect, fixture, origin } from './fixture.js';
 
 const languages = madeLanguages('pl', 'ro');
 type Fixture = Awaited<ReturnType<typeof fixture>>;
@@ -25,7 +25,13 @@ it.skipIf(!databaseUrl)('shows a statement in the language of the signer, and re
     await choose(f, r.id, 'ro');
     expect((await f.open(r.id, t)).language).toBe('ro');
     await f.service.submitSignature(r.id, t, answer(f, { version: polish.consent.version, language: 'pl' }, 'Another'), origin);
-    expect(await signed(f, r.id)).toMatchObject({ statement: { version: '2026-12-31.v1/pl.1', text: polish.consent.text, agreedBy: 'Signer 0' }, signature: { nameDifferenceStatement: polish.nameDifferenceStatement } });
+    expect(await signed(f, r.id)).toMatchObject({ statement: { version: '2026-12-31.v1/pl.1', text: polish.consent.text, language: 'pl', english: before.consent, agreedBy: 'Signer 0' },
+      signature: { nameDifferenceStatement: polish.nameDifferenceStatement, nameDifference: { version: '2026-12-31.name.v1/pl.1', language: 'pl', english: { version: '2026-12-31.name.v1', text: before.nameDifferenceStatement } } } });
+    // The evidence keeps its words, whatever is stored or switched on later. What the certificate says is only from there.
+    const event = await signed(f, r.id);
+    await choose(f, r.id, undefined); await f.finalise(r.id);
+    const sealed = JSON.parse((await collect(await f.service.readFile(f.caller, r.id, 'sealed'))).toString()) as { input: { evidence: unknown[] } };
+    expect(sealed.input.evidence).toContainEqual(event);
   } finally { await f.db.close(); }
 });
 
@@ -44,6 +50,8 @@ it.skipIf(!databaseUrl)('refuses any pair of version and language that it did no
     await refused({ version: '2026-12-31.v1/pl.1', language: 'pl', text: 'Other words' }).toMatchObject({ code: 'invalid_request' });
     expect(await signed(f, r.id)).toBeUndefined();
     await f.service.submitSignature(r.id, t, answer(f, { version: '2026-12-31.v1/pl.1', language: 'pl' }), origin);
+    // The name is the one on the invitation, so nothing is said about a different one.
+    expect((await signed(f, r.id))?.signature).toEqual({ method: 'typed', typedName: 'Signer 0', imageSha256: null, nameDifferenceStatement: null });
   } finally { await f.db.close(); }
 });
 

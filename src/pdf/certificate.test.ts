@@ -4,7 +4,10 @@ import { expect, it } from 'vitest';
 import { decodePDFRawStream, PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { LIMITS, type EvidenceEvent, type SealInput } from '../contract/index.js';
+import { readdirSync, readFileSync } from 'node:fs';
+import { readStatements } from '../languages/languages.js';
 import { formatValue } from './blanks.js';
+import { printsExactly } from './certificate.mjs';
 import { cases, finished } from './certificate-cases.js';
 import { engine, instant } from './fixtures.js';
 import { assemble, chunk, end, header } from './png-fixtures.js';
@@ -67,7 +70,9 @@ function expectFacts(input: SealInput, sealed: Uint8Array, lines: Line[], certif
     has(record, 'Signer ID: ' + signer.signerId, `Signature recorded: ${signer.signedAt} UTC`);
     if (signer.signature.method === 'drawn') has(record, 'Drawing SHA-256: ' + sha256(signer.signature.imagePng));
     else if (signer.signature.typedName !== signer.signature.typedName.normalize('NFC')) has(record, 'Exact typed Unicode code points: ' + [...signer.signature.typedName].map(char => 'U+' + char.codePointAt(0)!.toString(16).toUpperCase()).join(' '));
-    if (signature.nameDifferenceStatement) has(block, signature.nameDifferenceStatement); else expect(block).not.toContain('differs');
+    const language = event.statement!.language;
+    if (language) has(block, 'Language of the page at signing' + 'Polish'); else expect(block).not.toContain('Language');
+    if (signature.nameDifferenceStatement) has(block, 'Confirmed by this signer' + (language ? ' in Polish' : '') + quoted(signature.nameDifferenceStatement)); else expect(block).not.toContain('Confirmed');
     const released = input.evidence.find(({ type, signerId }) => type === 'document_delivered' && signerId === signer.signerId);
     if (released) { has(block, `released the complete document for download by this signer: ${spoken(released.occurredAt)}. This does not show that the signer received or read it.`); has(record, released.occurredAt, released.documentSha256); }
     else has(block, 'No release of the complete document recorded before this signature.');
@@ -99,6 +104,14 @@ function expectFacts(input: SealInput, sealed: Uint8Array, lines: Line[], certif
     if (used) has(record, `Made from template: ${used.id}, version ${used.version}`);
     if (signature) has(record, 'Method: ' + signature.method, signature.typedName === null ? 'Drawing SHA-256: ' + signature.imageSha256 : 'Typed text: ' + quoted(signature.typedName), signature.earlierAnswersSha256 ?? '');
     if (statement) has(part(lines, new RegExp(`^Event ${n + 1}: statement accepted`), records, technical).text, 'Name recorded with acceptance: ' + quoted(statement.agreedBy), 'Version: ' + statement.version, quoted(statement.text));
+    if (!statement) return;
+    // The exact words first, and below them the English wording, which nobody was shown. Without another language, not a word about one.
+    const agreed = part(lines, new RegExp(`^Event ${n + 1}: statement accepted`), records, technical).text, intro = 'The signer was shown this statement in Polish:', source = 'The English wording of the service, from which the words above were translated. The signer was not shown it.';
+    if (statement.english) has(agreed, `${intro} Version: ${statement.version}${quoted(statement.text)}${source} Version: ${statement.english.version}${quoted(statement.english.text)}`);
+    else expect(agreed).not.toMatch(/Thesignerwas|Englishwording/);
+    const difference = signature?.nameDifference;
+    if (difference) has(agreed, `Also confirmed by this signer, about the typed name: ${intro} Version: ${difference.version}${quoted(signature.nameDifferenceStatement!)}${source} Version: ${difference.english.version}${quoted(difference.english.text)}`);
+    else expect(agreed).not.toContain('Alsoconfirmed');
   });
 }
 
@@ -331,3 +344,12 @@ it('finishes with the most events that are printed in full, for 20 people with t
   expect(lines.filter(({ text }) => text.startsWith('Event ID: '))).toHaveLength(input.evidence.length);
   expect(lines.filter(({ text }) => text === 'Reminder accepted by mail server')).toHaveLength(100);
 }, 90_000);
+
+it('can print every statement in another language letter for letter, and knows one that it would change', () => {
+  const folder = new URL('../languages/statements/', import.meta.url);
+  for (const name of readdirSync(folder).filter(each => each !== 'en-GB.txt'))
+    for (const [text, words] of Object.entries(readStatements(name.split('.')[0]!, readFileSync(new URL(name, folder), 'utf8')).texts)) expect(printsExactly(String(words), formatValue), `${name}, ${text}`).toBe(true);
+  expect(printsExactly('Potwierdzam, że {name} (zażółć gęślą jaźń) – Ștefan’s', formatValue)).toBe(true);
+  // Quotation marks, other spaces, two spaces, and letters that the font or the code cannot print.
+  for (const words of ['To jest „podpis”', 'To\u00a0jest', 'To  jest', ' To', 'اتفاق', 'ہے', 'সম্মতি', 'x′′']) expect(printsExactly(words, formatValue), words).toBe(false);
+});

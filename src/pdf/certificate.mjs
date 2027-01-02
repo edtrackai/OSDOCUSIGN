@@ -26,6 +26,9 @@ const left = 56, right = pageWidth - 56, top = pageHeight - 56, bottom = 66, han
 const marks = /[\u201c-\u201f\u02ba\u02dd\u02ee\u2033\u2034\u2036\u2037\u2057\u275d\u275e\u2e42\u301d-\u301f\uff02]|[\u2018-\u201b\u02b9\u02bb-\u02bd\u1fbd\u1fbf\u1ffe\u2032\u2035\u275b\u275c]{2}/g;
 const quoted = text => `“${text.replace(marks, '"')}”`;
 
+/** Whether the certificate prints a text letter for letter. Only such words may be a statement that people agree to. */
+export const printsExactly = (text, printable) => quoted(printable(oneSpace(text))) === `“${text}”`;
+
 /** Any space between words is printed as one, so that nobody can move words to another place on the page. */
 const oneSpace = text => text.replace(/[\s\p{White_Space}]+/gu, ' ').trim();
 
@@ -132,6 +135,7 @@ function layout(pdf, font, printable) {
   };
 }
 
+const languages = new Intl.DisplayNames(['en'], { type: 'language' });
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** To the second. The technical part has the exact time. */
 function readable(instant) {
@@ -232,7 +236,8 @@ export function writeCertificate(pdf, font, { input, statement, sealedSha256, dr
 
   for (const signer of input.signers) {
     const { method, typedName } = signer.signature, delivered = last.get(signer.signerId);
-    const difference = input.evidence.find(event => event.type === 'signed' && event.signerId === signer.signerId)?.signature?.nameDifferenceStatement;
+    const signed = input.evidence.find(event => event.type === 'signed' && event.signerId === signer.signerId);
+    const difference = signed?.signature?.nameDifferenceStatement, translated = signed?.signature?.nameDifference;
     together(() => {
       write('block', `Signer ${numbers.get(signer.signerId)} of ${count}`);
       text('Name supplied with the request', name(signer.name), 'large');
@@ -245,7 +250,8 @@ export function writeCertificate(pdf, font, { input, statement, sealedSha256, dr
         write('label', 'Signature, drawn');
         picture(image, width, height);
       }
-      if (difference) text('Confirmed by this signer', quoted(difference));
+      if (signed?.statement?.language) fact('Language of the page at signing', languages.of(signed.statement.language));
+      if (difference) text(translated ? `Confirmed by this signer in ${languages.of(translated.language)}` : 'Confirmed by this signer', quoted(difference));
       write('note', delivered ? `The service released the complete document for download by this signer: ${readable(delivered.occurredAt)}. This does not show that the signer received or read it.`
         : 'No release of the complete document recorded before this signature.');
     });
@@ -305,9 +311,19 @@ export function writeCertificate(pdf, font, { input, statement, sealedSha256, dr
   for (const [index, event] of input.evidence.entries()) if (event.statement) together(() => {
     write('record', `Event ${index + 1}: ${event.statement === statement ? 'statement accepted for the sender' : event.signerId ? `statement accepted by signer ${numbers.get(event.signerId)}` : 'statement accepted'}`);
     detail('Name recorded with acceptance', name(event.statement.agreedBy));
-    detail('Version', event.statement.version);
-    quote('small', quoted(event.statement.text));
+    agreed(event.statement, event.statement.text);
+    const difference = event.signature?.nameDifference;
+    if (difference) { write('small', 'Also confirmed by this signer, about the typed name:'); agreed(difference, event.signature.nameDifferenceStatement); }
   });
+  function agreed({ version, language, english }, words) {
+    if (language) write('small', `The signer was shown this statement in ${languages.of(language)}:`);
+    detail('Version', version);
+    quote('small', quoted(words));
+    if (!english) return;
+    write('small', 'The English wording of the service, from which the words above were translated. The signer was not shown it.');
+    detail('Version', english.version);
+    quote('small', quoted(english.text));
+  }
 
   write('block', 'Signers');
   for (const signer of input.signers) together(() => {

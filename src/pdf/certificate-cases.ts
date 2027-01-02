@@ -19,7 +19,10 @@ export function drawing(seed: number, width = 600, height = 180): Uint8Array {
   return assemble(header(6, 8, width, height), chunk('IDAT', deflateSync(rows)), end);
 }
 
-interface Person { name: string; email?: string; typed?: string; drawn?: Uint8Array; answers?: Record<string, string | boolean>; initials?: string }
+interface Person { name: string; email?: string; typed?: string; drawn?: Uint8Array; answers?: Record<string, string | boolean>; initials?: string; polish?: true }
+/** Made up for the tests. There is no file with an edition 7, so these words can only come from the event. */
+export const polish = (name: string) => ({ version: '2026-12-31.v1/pl.7', language: 'pl', text: `Potwierdzam, że nazywam się ${name}, że zażółciłem gęślą jaźń i że mój podpis jest ważny.` });
+export const polishDifference = { version: '2026-12-31.name.v1/pl.7', language: 'pl', text: 'Potwierdzam, że wpisany podpis różni się od nazwiska w zaproszeniu.' };
 interface More { title?: string; sender?: string; person?: EvidenceEvent['person']; values?: Record<string, string>; template?: true; sameTime?: true; inputs?: (Omit<InputField, 'signerId' | 'boxes' | 'size' | 'required'> & { signer: number })[] }
 
 /** A finished request with the evidence that the service records for it, each event with its own time, ID and IP address. */
@@ -46,9 +49,10 @@ export async function finished(people: Person[], { title = 'Tenancy agreement fo
     if (n !== 1) record('document_delivered', from(n));
   };
   const sign = (n: number): SealSigner => {
-    const { name, email, typed, drawn, answers, initials } = people[n]!;
-    const { occurredAt } = record('signed', { ...from(n), statement: { ...signerConsent(name, inputs !== undefined), agreedBy: name },
-      signature: { method: drawn ? 'drawn' : 'typed', typedName: drawn ? null : typed ?? name, imageSha256: drawn ? sha256(drawn) : null, nameDifferenceStatement: typed && typed !== name ? nameDifferenceStatement(name) : null,
+    const { name, email, typed, drawn, answers, initials, polish: inPolish } = people[n]!, english = signerConsent(name, inputs !== undefined);
+    const { occurredAt } = record('signed', { ...from(n), statement: { ...(inPolish ? { ...polish(name), english } : english), agreedBy: name },
+      signature: { method: drawn ? 'drawn' : 'typed', typedName: drawn ? null : typed ?? name, imageSha256: drawn ? sha256(drawn) : null, nameDifferenceStatement: typed && typed !== name ? inPolish ? polishDifference.text : nameDifferenceStatement(name) : null,
+        ...(inPolish && typed ? { nameDifference: { version: polishDifference.version, language: 'pl', english: { version: '2026-12-31.name.v1', text: nameDifferenceStatement(name) } } } : {}),
         ...(answers ? { answers } : {}), ...(initials ? { initials } : {}), ...(inputs && n ? { earlierAnswersSha256: sha256('answers' + n) } : {}) } });
     return { signerId: ids[n]!, name, email: email ?? `signer${n + 1}@example.com`, signedAt: occurredAt, ip: from(n).ip, signature: drawn ? { method: 'drawn', imagePng: drawn } : { method: 'typed', typedName: typed ?? name } };
   };
@@ -71,6 +75,7 @@ export const cases: Record<string, () => Promise<SealInput>> = {
   typed: () => finished([{ name: 'Maya Example' }]),
   drawn: () => finished([{ name: 'Maya Example', drawn: drawing(1) }, { name: 'Tom Sample', drawn: drawing(4) }]),
   different_name: () => finished([{ name: 'Maya Example', typed: 'Maya E. Married-Name' }, { name: 'Zoe\u0308 Sample', typed: 'Zoe\u0308 Sample' }]),
+  polish: () => finished([{ name: 'Maya Example', polish: true }, { name: 'Tom Sample', typed: 'T. Sample', polish: true }, { name: 'Bea Third' }]),
   office: () => finished([{ name: 'Maya Example' }], { person: { id: 'user:42', name: 'Ann Sender', email: 'ann@example.com' } }),
   office_without_email: () => finished([{ name: 'Maya Example' }], { person: { id: 'user:42', name: 'Ann Sender' } }),
   template: () => finished([{ name: 'Maya Example' }, { name: 'Tom Sample', drawn: drawing(4) }], { values: { address: 'Flat 4\n4 Main Street\nExampletown', rent: '950', start: '2026-02-01' } }),

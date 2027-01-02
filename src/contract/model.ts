@@ -1075,6 +1075,8 @@ export const EvidenceTypeSchema = z.enum([
 export type EvidenceType = z.infer<typeof EvidenceTypeSchema>;
 
 /** Append-only. `documentSha256` is the presented document's hash at that moment. */
+/** Only for words that somebody agreed to in another language than English: that language, and the English wording they were translated from, as it was then. Nobody was shown the English wording. */
+const TranslatedSchema = z.object({ language: LanguageSchema, english: z.object({ version: z.string(), text: z.string() }) });
 export const EvidenceEventSchema = z.object({
   id: idSchema('evidence'),
   type: EvidenceTypeSchema,
@@ -1091,9 +1093,11 @@ export const EvidenceEventSchema = z.object({
   /** User-agent text reported by the client. */
   userAgent: z.string().max(1024).nullable(),
   /** The exact words recorded with acceptance and the supplied name, for `created` or `sent` (sender) and `signed` (signer). */
-  statement: z.object({ version: z.string(), text: z.string(), agreedBy: z.string() }).nullable(),
+  statement: z.object({ version: z.string(), text: z.string(), agreedBy: z.string(), ...TranslatedSchema.partial().shape }).nullable(),
   /** Present only for signed evidence. Drawn marks record the hash of the PNG rather than its bytes. */
   signature: z.object({method:SignatureMethodSchema,typedName:z.string().nullable(),imageSha256:Sha256Schema.nullable(),nameDifferenceStatement:z.string().nullable(),
+    /** About the words in `nameDifferenceStatement`, when they are not in English. */
+    nameDifference:z.object({version:z.string(),...TranslatedSchema.shape}).optional(),
     /** What the signer filled in: every key they were asked for, also what they did not tick or left empty. */
     initials:z.string().optional(),answers:z.record(z.string(),AnswerSchema).optional(),
     /** The answers of earlier signers that the page showed. */
