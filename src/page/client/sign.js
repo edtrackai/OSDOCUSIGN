@@ -317,7 +317,7 @@ export async function signing(call) {
         writeTab(uncertainKey,outcome.snapshot());writeTab(pendingKey,null);
         if(error.code==='date_changed'){await refreshDate();return;}
         if(['link_invalid','connection','unknown','internal_error','unavailable','invalid_state'].includes(error.code)){await reconcileAction(actionFeedback,false);return;}
-        if(name==='submitSignature'&&payload.signature.method==='typed'&&formIssues(error).some(issue=>issue.path==='signature.typedName'&&issue.message==='Type a name using supported letters without symbols, or draw your signature.')){
+        if(name==='submitSignature'&&payload.signature.method==='typed'&&formIssues(error).some(issue=>issue.path==='signature.typedName'&&issue.text?.name==='refused.letters')){
           showIssues(error,actionFeedback);method.value='drawn';displayMethod();consent.checked=false;difference.checked=false;saveDraft();
           drawingFeedback.textContent=words('signing.cannot_print_name');method.focus();return;
         }

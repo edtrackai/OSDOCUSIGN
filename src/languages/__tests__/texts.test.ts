@@ -1,13 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { english, readTexts, sayEnglish } from '../index.js';
+import { english, named, readTexts, sayEnglish } from '../index.js';
 
 const client = new URL('../../page/client/', import.meta.url);
 /** The pages for people who sign. The screens of the office and the page for placing boxes have their own words. */
 const pages = readdirSync(client).filter(name => name.endsWith('.js') && !/^(office|place|pdf-warnings)/.test(name));
 const code = (file: string) => file.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$|(?<=[;{}),]\s*)\/\/ .*$/gm, '');
 const sources = Object.fromEntries(pages.map(name => [name, code(readFileSync(new URL(name, client), 'utf8'))]));
-const service = readFileSync(new URL('../../lifecycle/index.ts', import.meta.url), 'utf8');
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const service = read('../../lifecycle/index.ts');
 const inCode = (text: string) => [...text.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map(([, one, two, three]) => one ?? two ?? three ?? '');
 /** Words for people: two of them with a space between, or one that begins with a capital letter. */
 const forPeople = (text: string) => /\p{L}{2,}[,.:]? \p{L}/u.test(text) || /^\s?\p{Lu}\p{Ll}+[.:…]?\s?$/u.test(text);
@@ -18,8 +19,6 @@ it('finds no words in the pages for signing that are not in the file with the te
     // What only programs read.
     'api.js': ['Bearer ', 'Logo'], 'document.js': ['Warning: ', 'Incomplete document', 'Enter', 'actions offers', 'box-handle move-handle', 'box-handle resize-handle'],
     'next-bar.js': ['Enter', 'button.primary, input[type=checkbox]'], 'main.js': ['input, canvas'],
-    // A refusal of the service that the page has to know.
-    'sign.js': ['Type a name using supported letters without symbols, or draw your signature.'],
   };
   const found: string[] = [];
   for (const [name, source] of Object.entries(sources)) {
@@ -37,7 +36,13 @@ it('has every text that the pages and the emails ask for, and no others', () => 
     [...sources['outcome-view.js']!.matchAll(/show\('(\w+)'/g)].map(([, name]) => 'outcome.' + name), [...sources['outcome-view.js']!.matchAll(/wordsAt\('([\w.]+)'/g)].map(([, name]) => name + '_at'),
     ['signature', 'name', 'date', 'initials'].map(name => 'box.' + name), ['waiting', 'invited', 'viewed', 'signed', 'signed_at', 'signed_typed', 'signed_drawn', 'declined'].map(name => 'people.' + name),
     ['tick_more', 'fill_in_more'].map(name => 'step.' + name), ['sealed', 'certificate', 'proof'].map(name => 'files.' + name));
-  const wanted = new Set([...asked, ...made]);
+  // The refusals of the service: those with a name are put together here, and the others are known by their words.
+  const blanks = read('../../pdf/blanks.ts'), refusing = [...blanks.matchAll(/refusal\([^,]+, '(\w+)'(?! \+)/g)].map(([, name]) => 'refused.' + name).concat([...blanks.matchAll(/'(date|amount)'|wrong\('(\w+)'|'(plain)' : '(one_line)'/g)].flatMap(found => found.slice(1).filter(Boolean)).map(name => 'refused.answer_' + name));
+  const refusals = ['../../pdf/index.ts', '../../pdf/engine.mjs', '../../contract/model.ts', '../../lifecycle/index.ts'].map(read).join('\n');
+  const fixed = Object.entries(english).filter(([name, words]) => named({ path: '', message: String(words) }).text?.name === name);
+  expect(fixed.length).toBeGreaterThan(8);
+  expect(fixed.filter(([, words]) => !refusals.includes(`'${String(words)}'`)), 'the service says something else').toEqual([]);
+  const wanted = new Set([...asked, ...made, ...refusing, ...fixed.map(([name]) => name)]);
   expect(Object.keys(english).filter(name => !wanted.has(name)), 'never used').toEqual([]);
   expect([...wanted].filter(name => !Object.hasOwn(english, name)), 'missing').toEqual([]);
 });

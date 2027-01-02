@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { canonical } from '../canonical.js';
 import * as c from '../contract/index.js';
 import { registerHttpDrain } from '../server.js';
+import { named } from '../languages/index.js';
 import { pageAssets } from './page-assets.js';
 import { openapi } from './openapi.js';
 import { download, defaultDownloadTimeouts, type DownloadTimeouts } from './downloads.js';
@@ -844,7 +845,10 @@ export function createHttpApp({ signing, keys, office, templates, looks, webhook
     if (res.destroyed) return;
     if (res.headersSent) return next(new c.EsignError('internal_error'));
     if(problem.code==='unavailable'||problem.code==='email_limit')res.set('Retry-After',problem.code==='email_limit'?'60':'5');
-    res.status(problem.status).json(problem.toBody(requestId));
+    const body = problem.toBody(requestId);
+    // The page for signing may say it in another language. Everybody else gets what they always got.
+    if (req.path.startsWith('/link/') && body.error.issues) body.error.issues = body.error.issues.map(named);
+    res.status(problem.status).json(body);
   });
   return app;
 }

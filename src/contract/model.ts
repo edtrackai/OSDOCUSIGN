@@ -1127,8 +1127,10 @@ const AnswersSchema = withoutReservedKeys(z.record(SignerKeySchema, AnswerSchema
 const InitialsSchema = lineSchema(40);
 export const PreviewAnswersSchema = z.object({ answers: AnswersSchema.optional(), initials: InitialsSchema.optional() }).strict();
 export type PreviewAnswersInput = z.infer<typeof PreviewAnswersSchema>;
+/** The name of an English message and what stands in it, for the page for signing in another language. */
+export const MessageTextSchema = z.object({ name: z.string(), values: z.record(z.string(), z.union([z.string(), z.number()])).optional() });
 /** Exactly what would be printed, and what is wrong with the rest. An answer that is still missing is not a mistake here. */
-export const AnswersPreviewSchema = z.object({ lines: z.array(AnswerLineSchema), issues: z.array(z.object({ path: z.string(), message: z.string() })) });
+export const AnswersPreviewSchema = z.object({ lines: z.array(AnswerLineSchema), issues: z.array(z.object({ path: z.string(), message: z.string(), text: MessageTextSchema.optional() })) });
 export type AnswersPreview = z.infer<typeof AnswersPreviewSchema>;
 
 export const SigningViewSchema = z.object({

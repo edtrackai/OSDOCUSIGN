@@ -81,6 +81,8 @@ export type ErrorCode = keyof typeof ERROR_DEFINITIONS;
 export interface ErrorIssue {
   path: string;
   message: string;
+  /** Only for people who sign: the name of the message in src/languages and what stands in it, so that the page can say it in their language. */
+  text?: { name: string; values?: Record<string, string | number> };
 }
 
 export interface ErrorBody {

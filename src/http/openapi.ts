@@ -67,7 +67,7 @@ function schema(value: z.ZodType, io: 'input' | 'output' = 'output') {
   return result;
 }
 
-function errorResponse(status:number,codes:readonly c.ErrorCode[]) {
+function errorResponse(status:number,codes:readonly c.ErrorCode[],link=false) {
   const definitions=codes.filter(code=>c.ERROR_DEFINITIONS[code].status===status)
     .map(code=>[code,c.ERROR_DEFINITIONS[code]] as const);
   return {
@@ -75,7 +75,7 @@ function errorResponse(status:number,codes:readonly c.ErrorCode[]) {
     content:{'application/json':{schema:schema(z.object({error:z.object({
       code:z.enum(definitions.map(([code])=>code) as [string,...string[]]),
       message:z.string(),requestId:z.string().optional(),
-      issues:z.array(z.object({path:z.string(),message:z.string()})).optional(),
+      issues:z.array(z.object({path:z.string(),message:z.string(),...(link?{text:c.MessageTextSchema.optional()}:{})})).optional(),
     })}))}},
   };
 }
@@ -135,9 +135,9 @@ export function openapi() {
       ...(additionalErrors[name as keyof typeof additionalErrors]??[]),
     ];
     for(const status of new Set(errors.map(code=>c.ERROR_DEFINITIONS[code].status)))
-      responses[status]=errorResponse(status,errors);
+      responses[status]=errorResponse(status,errors,!('scope' in route));
     for(const status of [503,...(errors.includes('email_limit')?[429]:[])]) {
-      responses[status]={...errorResponse(status,errors),headers:{'Retry-After':{description:'Seconds before retrying a busy service or email limit response',schema:{type:'integer',minimum:1}}}};
+      responses[status]={...errorResponse(status,errors,!('scope' in route)),headers:{'Retry-After':{description:'Seconds before retrying a busy service or email limit response',schema:{type:'integer',minimum:1}}}};
     }
     if(['readFile','readSigningDocument','readPlacementDocument','readSignedFile'].includes(name)){
       responses[route.status]={description:'File contents',content,headers:{'Content-Length':{schema:{type:'integer'}}}};

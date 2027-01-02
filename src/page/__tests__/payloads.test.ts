@@ -516,11 +516,14 @@ it('shows the exact name difference statement provided by the service',async()=>
 
 it('opens the drawing method for an unsupported typed name and keeps that name',async()=>{
   const {call}=fakeLink();
-  await signing(async(name,body)=>{if(name==='submitSignature')throw {code:'invalid_request',issues:[{path:'signature.typedName',message:'Type a name using supported letters without symbols, or draw your signature.'}]};return call(name,body);});
+  await signing(async(name,body)=>{if(name==='submitSignature')throw {code:'invalid_request',issues:[{path:'signature.typedName',message:'Some words',text:{name:'refused.letters'}}]};return call(name,body);});
   control('Your name').value='姓名';await control('Your name').fire('input');
   await consent();const difference=ui.elements.filter(n=>n.type==='checkbox')[0]!;difference.checked=true;await difference.fire('change');
   await click('Sign document');
   expect(control('Signature method').value).toBe('drawn');
   expect(control('Your name').value).toBe('姓名');
   expect(ui.elements.some(n=>n.textContent.includes('cannot be printed'))).toBe(true);
+  // The page says it in its own words, and the words of the service are only for what it does not know.
+  expect(ui.elements.some(n=>n.textContent==='Type a name using supported letters without symbols, or draw your signature.')).toBe(true);
+  expect(ui.elements.some(n=>n.textContent.includes('Some words'))).toBe(false);
 });

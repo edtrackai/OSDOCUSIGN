@@ -1,7 +1,9 @@
-# Every text that somebody who signs can read: the pages and the emails. The refusals that the service writes are not here yet.
+# Every text that somebody who signs can read: the pages, the refusals of the service and the emails.
+# What people agree to is not here. Those sentences are in the program, because each version of them is kept for good.
 #
 # Each text has a name, and below it the words. {like_this} is a place that is filled in later. Keep it exactly as it is.
 # A text with "one" and "other" depends on {count}.
+# When you change words here, the translations of that text count as outdated, and people see the new English words until somebody translates them.
 
 # --- Every page -------------------------------------------------------------
 
@@ -21,7 +23,8 @@ page.downloading_percent
 page.downloaded
   text: Downloaded {size} KiB
 page.busy
-  text: The service is busy. Trying again in {count} seconds.
+  one: The service is busy. Trying again in {count} second.
+  other: The service is busy. Trying again in {count} seconds.
 
 # --- When something does not work -------------------------------------------
 
@@ -422,6 +425,54 @@ answer.not_ticked
   text: not ticked
 answer.empty
   text: left empty
+
+# --- Why the service refused something ---------------------------------------
+# {question} is what the sender asks, in quotation marks.
+
+refused.letters
+  text: Type a name using supported letters without symbols, or draw your signature.
+refused.name_too_long
+  text: The typed name is too long to print clearly. Use a shorter name, draw your signature, or ask the sender for a larger box.
+refused.does_not_fit
+  text: The text does not fit at a readable size. Use a shorter name or a larger box.
+refused.send_png
+  text: Submit a PNG image or draw your signature again.
+refused.draw_smaller
+  text: Draw a smaller signature image and try again.
+refused.draw_again
+  text: Draw your signature again or submit a valid, visible PNG image.
+refused.draw_larger
+  text: Draw your signature larger with a clear, dark stroke.
+refused.reload
+  text: Reload the document before signing.
+refused.plain
+  text: Use plain text
+refused.one_line
+  text: Use plain text on one line
+refused.answer_plain
+  text: {question}: Use plain text
+refused.answer_one_line
+  text: {question}: Use plain text on one line
+refused.answer_too_long
+  text: {question} can have at most {count} letters
+refused.answer_marks
+  text: {question} has a letter with more than 30 accents or other marks
+refused.answer_missing
+  text: {question} has to be filled in
+refused.answer_date
+  text: {question}: Give a date that exists, as year, month and day, for example 2027-01-31
+refused.answer_amount
+  text: {question}: Write the amount with digits only and a point before the pennies or cents, for example 1250.50
+refused.answer_total
+  text: Everything that is printed can have at most {count} letters, counted in every place. Make the text for {question} shorter
+refused.answer_room
+  text: The text for {question} does not fit in its place on the document. Make it shorter
+refused.answer_tick
+  text: {question} has to be ticked
+refused.initials
+  text: Type your initials with 1 to {count} Latin, Greek or Cyrillic letters
+refused.initials_room
+  text: Your initials are too wide for the box on page {page}. Type fewer letters
 
 # What a refusal is about. It stands in front of the refusal, with a colon.
 about.name

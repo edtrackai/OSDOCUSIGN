@@ -69,3 +69,14 @@ test('seed 2: an object in a text field is rejected without an internal error', 
     expect(f.logger.error).not.toHaveBeenCalled();
   } finally {await f.close();}
 });
+
+test('a refusal has a name for the page for signing, and nobody else gets one', async () => {
+  const f = await fixture();
+  try {
+    const send = async (path: string, body: unknown, headers = {}) => (await (await f.call(path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })).json()).error.issues;
+    const plain = { path: 'reason', message: 'Use plain text' };
+    expect(await send('/link/sign/' + id + '/decline', { reason: 'a\u0000' }, { authorization: 'Bearer ' + token })).toEqual([{ ...plain, text: { name: 'refused.plain' } }]);
+    const issues = await send('/v1/signature-requests/' + id + '/void', { reason: 'a\u0000' }, { 'idempotency-key': 'k' });
+    expect(issues).toEqual([plain]);
+  } finally { await f.close(); }
+});

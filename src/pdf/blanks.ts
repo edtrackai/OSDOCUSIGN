@@ -1,6 +1,7 @@
 import { answerLength, asksSigners, EsignError, LIMITS, longestAnswer, ValueTextSchema, type AnswerLine, type Blank, type ErrorIssue, type InputFieldInput, type PageInfo, type PreviewAnswersInput, type PrintedLine, type SealInput, type Values } from '../contract/index.js';
 import { fixedLines, fontCharacters, layoutText, lineAscent, lineDescent, lineHeight, printable, textWidth } from './font-text.mjs';
 import { boxFits } from './placement-check.mjs';
+import { refusal, sayEnglish } from '../languages/index.js';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 let characters: Set<number> | undefined;
@@ -41,16 +42,14 @@ function moneyText(value: string, symbol = ''): string | undefined {
   return symbol + (/\p{L}$/u.test(symbol) ? ' ' : '') + whole.replace(/\B(?=(?:\d{3})+$)/g, ',') + (part ? '.' + part.padEnd(2, '0') : '');
 }
 
-const dateHint = ': Give a date that exists, as year, month and day, for example 2027-01-31';
-const moneyHint = ': Write the amount with digits only and a point before the pennies or cents, for example 1250.50';
 const unknownKeys = (blanks: readonly { key: string }[], input: object, path = 'values.', message = 'The template has no blank with this key'): ErrorIssue[] =>
   Object.keys(input).filter((key) => !blanks.some((blank) => blank.key === key)).map((key) => ({ path: path + key, message }));
 /** What only a mistake in the connecting software can cause. Everything else is for the person who fills in the form. */
 export function assertValueFormats(blanks: readonly Blank[], input: Values): void {
   refuse([...unknownKeys(blanks, input), ...blanks.flatMap(({ key, label, kind }) => {
     const value = Object.hasOwn(input, key) ? input[key]!.trim() : '';
-    return value && kind === 'date' && !dateText(value) ? [{ path: 'values.' + key, message: label + dateHint }]
-      : value && kind === 'money' && !moneyText(value) ? [{ path: 'values.' + key, message: label + moneyHint }] : [];
+    return value && kind === 'date' && !dateText(value) ? [{ path: 'values.' + key, message: sayEnglish('refused.answer_date', { question: label }) }]
+      : value && kind === 'money' && !moneyText(value) ? [{ path: 'values.' + key, message: sayEnglish('refused.answer_amount', { question: label }) }] : [];
   })]);
 }
 
@@ -60,7 +59,8 @@ export function assertValueFormats(blanks: readonly Blank[], input: Values): voi
  */
 export function layoutValues(blanks: readonly Blank[], input: Values): { values: Values; lines: PrintedLine[] } {
   const { issues, values, lines } = layout(blanks, input, 'values.');
-  refuse([...unknownKeys(blanks, input), ...issues]);
+  // The screens of the sender are in English, and software reads the message.
+  refuse([...unknownKeys(blanks, input), ...issues.map(({ path, message }) => ({ path, message }))]);
   return { values: Object.fromEntries(values), lines };
 }
 
@@ -68,36 +68,37 @@ const tooManyMarks = /\p{M}{31}/u;
 /** In the form NFC one letter stands for at most this many UTF-16 units, such as ᾂ for α with three marks. */
 const mostUnits = 4;
 
-function layout(blanks: readonly (Blank & { maxLength?: number })[], input: Values, path: string) {
+/** `call` is how a message names a blank. */
+function layout(blanks: readonly (Blank & { maxLength?: number })[], input: Values, path: string, call = (label: string) => label) {
   const issues: ErrorIssue[] = [], lines: PrintedLine[] = [], values: [string, string][] = [];
   let left = LIMITS.printedChars;
   for (const { key, label, kind, required, size, symbol, maxLength, boxes } of blanks) {
-    const wrong = (message: string) => { issues.push({ path: path + key, message }); };
+    const wrong = (why: string, count?: number) => { issues.push(refusal(path + key, 'answer_' + why, { question: call(label), ...(count === undefined ? {} : { count }) })); };
     const given = Object.hasOwn(input, key) ? input[key]! : '', several = kind === 'lines';
-    const tooLong = () => { wrong(`${label} can have at most ${maxLength} letters`); };
+    const tooLong = () => { wrong('too_long', maxLength); };
     // Putting thousands of accents on one letter in order takes seconds, and nobody else gets an answer meanwhile. So these two come before anything that does it.
     if (maxLength !== undefined && given.trim().length > mostUnits * maxLength) { tooLong(); continue; }
-    if (tooManyMarks.test(given)) { wrong(`${label} has a letter with more than 30 accents or other marks`); continue; }
+    if (tooManyMarks.test(given)) { wrong('marks'); continue; }
     // One typed letter can become three, and each of them can be printed as a code. The printed form is what the room was settled for.
     if (maxLength !== undefined && answerLength(given) > maxLength) { tooLong(); continue; }
     const checked = (several ? ValueTextSchema.lines : ValueTextSchema.line).safeParse(several ? given.replace(/\r\n?/g, '\n').replaceAll('\t', ' ') : given);
-    if (!checked.success) { wrong(`${label}: ${several ? 'Use plain text' : 'Use plain text on one line'}`); continue; }
+    if (!checked.success) { wrong(several ? 'plain' : 'one_line'); continue; }
     const value = checked.data;
-    if (!value) { if (required) wrong(`${label} has to be filled in`); continue; }
+    if (!value) { if (required) wrong('missing'); continue; }
     const text = kind === 'date' ? dateText(value) : kind === 'money' ? moneyText(value, symbol) : value;
     if (text === undefined) {
-      wrong(label + (kind === 'date' ? dateHint : moneyHint));
+      wrong(kind === 'date' ? 'date' : 'amount');
       continue;
     }
     values.push([key, value]);
     const printed = text.split('\n').map(formatValue).join('\n');
     if ((left -= printed.length * boxes.length) < 0) {
-      wrong(`Everything that is printed can have at most ${LIMITS.printedChars} letters, counted in every place. Make the text for ${label} shorter`);
+      wrong('total', LIMITS.printedChars);
       continue;
     }
     for (const box of boxes) {
       const laid = fixedLines(printed, size, box, several);
-      if (!laid) { wrong(`The text for ${label} does not fit in its place on the document. Make it shorter`); break; }
+      if (!laid) { wrong('room'); break; }
       // One line stands at the bottom of its box, where a dotted line usually is. More lines start at the top.
       const first = several ? box.y + size * lineAscent : box.y + box.height - size * lineDescent;
       laid.forEach((line, index) => { if (line) lines.push({ page: box.page, x: box.x + 1, y: first + index * size * lineHeight, size, text: line }); });
@@ -132,11 +133,11 @@ export function layoutAnswers(inputs: readonly Omit<InputFieldInput, 'signer'>[]
     answers.set(key, kind === 'checkbox' ? answer === true : '');
     const quoted = `“${label}”`;
     if (answer !== undefined && (typeof answer === 'boolean') !== (kind === 'checkbox')) issues.push({ path: path + key, message: `${quoted}: ${kind === 'checkbox' ? 'Send true or false' : 'Send a text'}` });
-    else if (kind === 'checkbox' && required && missing && !answer) issues.push({ path: path + key, message: quoted + ' has to be ticked' });
+    else if (kind === 'checkbox' && required && missing && !answer) issues.push(refusal(path + key, 'answer_tick', { question: quoted }));
   }
   const texts = inputs.flatMap(({ kind, required, maxLength, ...rest }) => kind === 'checkbox' ? []
-    : [{ ...rest, label: `“${rest.label}”`, kind, required: required && missing, maxLength: longestAnswer({ kind, maxLength }) }]);
-  const laid = layout(texts, Object.fromEntries(Object.entries(typed).filter((entry): entry is [string, string] => typeof entry[1] === 'string')), path);
+    : [{ ...rest, kind, required: required && missing, maxLength: longestAnswer({ kind, maxLength }) }]);
+  const laid = layout(texts, Object.fromEntries(Object.entries(typed).filter((entry): entry is [string, string] => typeof entry[1] === 'string')), path, (label) => `“${label}”`);
   issues.push(...laid.issues.filter((issue) => !issues.some((other) => other.path === issue.path)));
   for (const [key, value] of laid.values) answers.set(key, value);
   lines.push(...laid.lines.map((line) => ({ ...line, width: textWidth(line.text, line.size) })));
@@ -144,11 +145,11 @@ export function layoutAnswers(inputs: readonly Omit<InputFieldInput, 'signer'>[]
   if (given.initials !== undefined && !initialsBoxes.length) issues.push({ path: 'initials', message: 'This signer has no box for initials' });
   else if (initialsBoxes.length && (missing || given.initials?.trim())) {
     initials = initialsText(given.initials ?? '');
-    if (initials === undefined) issues.push({ path: 'initials', message: `Type your initials with 1 to ${LIMITS.initials} Latin, Greek or Cyrillic letters` });
+    if (initials === undefined) issues.push(refusal('initials', 'initials', { count: LIMITS.initials }));
     else for (const box of initialsBoxes) {
       // Five of the widest letters there are, such as Ǆ, can be too much for a small box.
       const laid = layoutText(initials, box);
-      if (!laid) { issues.push({ path: 'initials', message: `Your initials are too wide for the box on page ${box.page}. Type fewer letters` }); break; }
+      if (!laid) { issues.push(refusal('initials', 'initials_room', { page: box.page })); break; }
       const first = laid.lines.length === 1 ? box.height * 0.75 : (box.height - laid.size * 2.5) / 2 + laid.size;
       laid.lines.forEach((text, index) => lines.push({ page: box.page, x: box.x, y: box.y + first + index * laid.size * lineHeight, size: laid.size, width: textWidth(text, laid.size), text }));
     }

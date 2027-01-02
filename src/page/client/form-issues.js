@@ -1,7 +1,9 @@
-import { words } from './words.js';
+import { knows, words } from './words.js';
 
+/** What the service refused, in the words of this page when it knows them. */
 export function formIssues(error){
-  return Array.isArray(error?.issues)?error.issues.filter(issue=>typeof issue?.path==='string'&&typeof issue.message==='string'):[];
+  return Array.isArray(error?.issues)?error.issues.filter(issue=>typeof issue?.path==='string'&&typeof issue.message==='string')
+    .map(issue=>knows(issue.text?.name)?{...issue,message:words(issue.text.name,issue.text.values)}:issue):[];
 }
 const coordinateNames={x:'Left',y:'Top',width:'Width',height:'Height',page:'Page',type:'Box type',signer:'Signer',label:'What you ask',symbol:'Sign in front of the amount',size:'Size of the letters',maxLength:'Longest text'};
 export function placementIssues(error,fields,signers){
