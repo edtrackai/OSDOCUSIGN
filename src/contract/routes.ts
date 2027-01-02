@@ -164,8 +164,10 @@ export const IDEMPOTENCY_HEADER = 'idempotency-key';
  * The link put in an email. The token goes after `#`, which browsers never send to
  * a server, so it stays out of access logs and referrers.
  */
-export function pageUrl(baseUrl: string, page: 'sign' | 'place' | 'files', requestId: string, token: string): string {
+export function pageUrl(baseUrl: string, page: 'sign' | 'place' | 'files', requestId: string, token: string, language?: string): string {
   const url = new URL(PAGE_ROUTES[page].replace(':requestId', encodeURIComponent(requestId)), baseUrl);
+  // For a page that cannot tell who opened it, such as the one for a link that no longer works.
+  if (language) url.searchParams.set('language', language);
   url.hash = new URLSearchParams({ t: token }).toString();
   return url.toString();
 }

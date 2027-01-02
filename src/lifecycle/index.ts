@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { isDeepStrictEqual } from 'node:util';
 import { contacted, evidenceTime, isCompletionFailed, nextReminder, senderStatement, type ContactRecord } from './evidence-state.js';
 import { ENGLISH, sayEnglish } from '../languages/index.js';
+import type { Say } from '../languages/say.mjs';
 import { noLanguages, statementIn, type Languages } from '../languages/languages.js';
 import { lookColours } from '../look/colours.js';
 import { logoCid, mailDiagnostic, MailDeliveryError, type CancellableMailer } from '../mail/index.js';
@@ -413,7 +414,9 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       return {colours:look?.accentColor?lookColours(look.accentColor):null,logo:png?{png,...look!.logo!}:null};
     });}catch(error){logger.warn('look_unavailable',{requestId:r.request.id,error});return {colours:null,logo:null};}
   };
-  const mail = async(r:StoredRequest,s:Signer,messageId:string,subject:string,text:string,url?:string,linkLabel=sayEnglish('email.open'),signal?:AbortSignal,tries=1) => {
+  /** Emails are in the language that the signer chose last, and after the signature in the one that it was made in. */
+  const sayTo=(s:Signer)=>languageOf(s)?.say??sayEnglish;
+  const mail = async(r:StoredRequest,s:Signer,messageId:string,subject:string,text:string,url?:string,linkLabel=sayTo(s)('email.open'),signal?:AbortSignal,tries=1) => {
     const {colours,logo:own}=await lookOf(r);
     // The picture may be why the first try failed, also when the server only said "later" or hung up. The email matters more.
     // A logo never stands alone either, also when the stored name has nothing in it that can be seen.
@@ -425,11 +428,12 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
     const link=(address:string)=>colours?'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="'+colours.button+'" style="background:'+colours.button+';border:1px solid '+colours.light+';border-radius:5px">'+
       '<a href="'+address+'" style="display:inline-block;padding:10px 18px;color:'+colours.buttonText+';font-weight:bold;text-decoration:none">'+escapeHtml(linkLabel)+'</a></td></tr></table>':
       '<p><a href="'+address+'">'+escapeHtml(linkLabel)+'</a></p>';
+    const written='<p style="overflow-wrap:anywhere;word-break:break-word">'+escapeHtml(text).replaceAll('\n','<br>')+'</p>'+(url?link(escapeHtml(url))+'<p style="word-break:break-all;overflow-wrap:anywhere">'+escapeHtml(url)+'</p>':''),language=languageOf(s);
     const message={
       messageId,to:{name:s.name,email:s.email},subject,
       text:url?text+'\n'+url:text,
       // Links, hashes and long words break, so that a phone never has to show a page wider than its screen.
-      html:'<p style="overflow-wrap:anywhere;word-break:break-word">'+escapeHtml(text).replaceAll('\n','<br>')+'</p>'+(url?link(escapeHtml(url))+'<p style="word-break:break-all;overflow-wrap:anywhere">'+escapeHtml(url)+'</p>':''),
+      html:language?'<div lang="'+language.code+'">'+written+'</div>':written,
     };
     if(!logo)return mailer.send(message,signal);
     try{await mailer.send({...message,html:top+message.html,logo:logo.png},signal);}
@@ -444,9 +448,9 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
     const characters=Array.from(text);
     return characters.length>max ? characters.slice(0,max-1).join('')+'…' : text;
   };
-  const invitationSubject=(r:StoredRequest)=>sayEnglish('email.invitation_subject',{title:short(r.request.title,45),sender:short(r.request.senderName,40)});
-  const invitationText=(r:StoredRequest)=>sayEnglish('email.invitation',{title:r.request.title,sender:r.request.senderName})+'\n'+(r.request.message??'');
-  const spokenTime=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const invitationSubject=(r:StoredRequest,s:Signer)=>sayTo(s)('email.invitation_subject',{title:short(r.request.title,45),sender:short(r.request.senderName,40)});
+  const invitationText=(r:StoredRequest,s:Signer)=>sayTo(s)('email.invitation',{title:r.request.title,sender:r.request.senderName})+'\n'+(r.request.message??'');
+  const spokenTime=(s:Signer,at:string)=>new Intl.DateTimeFormat(languageOf(s)?.code??ENGLISH,{timeZone:'UTC',numberingSystem:'latn',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(at));
   const codedValues=(values:Values={}):SignatureRequest['warnings']=>Object.entries(values).flatMap(([blank,value])=>{
     const printed=value.split('\n').map(pdf.formatValue).join('\n');
     return printed===value.normalize('NFC')?[]:[{code:'value_printed_as_codes' as const,blank,printed}];
@@ -975,11 +979,11 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       if(!pending)return;
       // Once committed, even cancellation before SMTP starts leaves an uncertain attempt.
       const {r,s}=pending;
-      const url=pageUrl(baseUrl,'sign',r.request.id,token(r,s.id,j.linkGeneration));
+      const url=pageUrl(baseUrl,'sign',r.request.id,token(r,s.id,j.linkGeneration),languageOf(s)?.code);
       let failure:MailDeliveryError|undefined;
       try {
         await mail(r,s,`${r.request.id}.${s.id}.${j.linkGeneration}`,
-          invitationSubject(r),invitationText(r),url,undefined,signal,tries);
+          invitationSubject(r,s),invitationText(r,s),url,undefined,signal,tries);
       } catch(error) { failure=mailDiagnostic(error); }
       await store.forAccount(j.accountId,async tx=>{
         const current=await tx.lockRequest(j.requestId);
@@ -1023,10 +1027,10 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       if(!due)return;
       const {r,s}=due;
       try{
-        await mail(r,s,`${r.request.id}.${s.id}.${j.linkGeneration}.r${j.number}`,sayEnglish('email.reminder_subject',{subject:invitationSubject(r)}),
-          invitationText(r).trimEnd()+'\n'+sayEnglish('email.sign_until',{time:spokenTime.format(new Date(r.request.expiresAt!))})+'\n'+sayEnglish('email.can_decline'),
+        await mail(r,s,`${r.request.id}.${s.id}.${j.linkGeneration}.r${j.number}`,sayTo(s)('email.reminder_subject',{subject:invitationSubject(r,s)}),
+          invitationText(r,s).trimEnd()+'\n'+sayTo(s)('email.sign_until',{time:spokenTime(s,r.request.expiresAt!)})+'\n'+sayTo(s)('email.can_decline'),
           // Each try has a job of its own. After one that failed, the logo stays out of all later reminders to this person.
-          pageUrl(baseUrl,'sign',r.request.id,token(r,s.id,j.linkGeneration)),undefined,signal,secret(r,s).reminder!.tries-secret(r,s).reminder!.sent);
+          pageUrl(baseUrl,'sign',r.request.id,token(r,s.id,j.linkGeneration),languageOf(s)?.code),undefined,signal,secret(r,s).reminder!.tries-secret(r,s).reminder!.sent);
       }catch(error){
         logger.warn('reminder_not_accepted',{requestId:r.request.id,error:mailDiagnostic(error)});
         return;
@@ -1065,7 +1069,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         if(status==='draft'||status==='in_progress'||status==='completing')return null;
         const messageId=outcomeId(r,s);
         if(secret(r,s).outcomeMessageId===messageId)return null;
-        return {r,s,text:sayEnglish(wording[status],{title,sender:r.request.senderName}),messageId};
+        return {r,s,text:(say:Say)=>say(wording[status],{title,sender:r.request.senderName}),messageId};
       });
       if(outcome){
         const {text,messageId}=outcome;
@@ -1079,15 +1083,15 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         });
         signal?.throwIfAborted();
         if(!pending)return;
-        const {r,s}=pending;
+        const {r,s}=pending,say=sayTo(s);
         const sec=secret(r,s);
         const completed=r.request.status==='completed';
         const linkAvailable=completed&&sec.filesTokenExpiresAt!>now();
-        const url=linkAvailable&&matches(sec.filesTokenHash,filesToken(r,s))?pageUrl(baseUrl,'files',r.request.id,filesToken(r,s)):undefined;
+        const url=linkAvailable&&matches(sec.filesTokenHash,filesToken(r,s))?pageUrl(baseUrl,'files',r.request.id,filesToken(r,s),languageOf(s)?.code):undefined;
         if(linkAvailable&&!url)throw new EsignError('unavailable');
-        const body=completed?text+' '+(linkAvailable?sayEnglish('email.download_by',{time:sec.filesTokenExpiresAt!}):sayEnglish('email.link_expired'))+
-          '\n'+sayEnglish('email.sealed_hash',{hash:r.request.hashes.sealed!})+'\n'+sayEnglish('email.certificate_hash',{hash:r.request.hashes.certificate!}):text;
-        await mail(r,s,messageId,sayEnglish('email.outcome_subject'),body,url,sayEnglish('email.download'),signal,tries);
+        const body=completed?text(say)+' '+(linkAvailable?say('email.download_by',{time:sec.filesTokenExpiresAt!}):say('email.link_expired'))+
+          '\n'+say('email.sealed_hash',{hash:r.request.hashes.sealed!})+'\n'+say('email.certificate_hash',{hash:r.request.hashes.certificate!}):text(say);
+        await mail(r,s,messageId,say('email.outcome_subject'),body,url,say('email.download'),signal,tries);
         await store.forAccount(j.accountId,async tx=>{
           const current=await tx.lockRequest(j.requestId);
           const signer=current?.request.signers.find(person=>person.id===j.signerId);

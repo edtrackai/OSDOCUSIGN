@@ -117,3 +117,49 @@ it.skipIf(!databaseUrl)('refuses a language that is not switched on, and keeps t
     expect(await f.db.store.forAccount(f.caller.accountId, tx => tx.getAccount())).not.toHaveProperty('language');
   } finally { await f.db.close(); }
 });
+
+it.skipIf(!databaseUrl)('writes every email in the language that the signer chose last, and nobody can put code into it', async () => {
+  const f = await fixture(undefined, undefined, undefined, languages), day = 86_400_000;
+  const work = async () => {
+    await f.service.remindDue(100);
+    for (const { id, attempt, job } of await f.db.store.system.claimJobs(100, 60)) {
+      if (job.kind === 'remind_signer') await f.service.runRemindSigner(job); else if (job.kind === 'invite_signer') await f.service.runInviteSigner(job);
+      else if (job.kind === 'finalise_request') await f.service.runFinalise(job); else if (job.kind === 'notify_outcome') await f.service.runNotifyOutcome(job);
+      await f.db.store.system.completeClaim(id, attempt);
+    }
+    return f.messages.splice(0).sort((one, two) => one.to.email.localeCompare(two.to.email));
+  };
+  const link = (text: string) => new URL(/https:\S+/.exec(text)![0]);
+  try {
+    const title = '<img src=x> "Miete"', r = await f.create([1, 1], true, undefined, { title, senderName: '<b>Sender</b>', message: '<script>1</script>', remindEveryDays: 3, expiresInDays: 90 });
+    await choose(f, r.id, 'pl');
+    const [polish, plain] = await work();
+    expect(polish!.subject).toBe('ż-pl Sign <img src=x> "Miete" — named sender: <b>Sender</b>');
+    expect(polish!.text).toMatch(/^ż-pl A signing request for <img src=x> "Miete" names <b>Sender<\/b> as the sender/);
+    expect(polish!.html).toMatch(/^<div lang="pl"><p style="[^"]+">ż-pl A signing request for &lt;img src=x&gt; &quot;Miete&quot; names &lt;b&gt;Sender&lt;\/b&gt; as the sender and asks you to sign\.<br>&lt;script&gt;1&lt;\/script&gt;<\/p><p><a href="[^"]+">ż-pl Open the document to sign<\/a><\/p><p style="[^"]+">[^<]+<\/p><\/div>$/);
+    expect(link(polish!.text).search).toBe('?language=pl');
+    // English emails are as they always were.
+    expect([plain!.subject.startsWith('Sign <img'), plain!.html!.startsWith('<p style='), plain!.html!.includes('lang='), link(plain!.text).search]).toEqual([true, true, false, '']);
+
+    const t = new URLSearchParams(link(polish!.text).hash.slice(1)).get('t')!;
+    await f.service.chooseLanguage(r.id, t, { language: 'ro' });
+    f.advance(3 * day);
+    const [reminder, other] = await work();
+    expect(reminder!.subject).toMatch(/^ż-ro Reminder: ż-ro Sign /);
+    expect(reminder!.text).toMatch(/\nż-ro You can sign it until 1 aprilie 2026 la 00:00 UTC\.\nż-ro You do not want to sign\?/);
+    expect(link(reminder!.text).search).toBe('?language=ro');
+    expect(other!.text).toContain('\nYou can sign it until 1 April 2026 at 00:00 UTC.\n');
+
+    // The signature was made in a window that was still in Polish.
+    await f.open(r.id, t);
+    await f.service.submitSignature(r.id, t, { ...answer(f, { version: '2026-12-31.v1/pl.1', language: 'pl' }), printedDate: '2026-01-04 UTC' }, origin);
+    await f.sign(r.id, new URLSearchParams(link(other!.text).hash.slice(1)).get('t')!);
+    await work();
+    const [files, theirs] = [...await work(), ...f.messages];
+    expect([files!.subject, theirs!.subject]).toEqual(['ż-pl Signature request update', 'Signature request update']);
+    expect(files!.text).toMatch(/^ż-pl The service has recorded all required signatures .* ż-pl Download your signed files using the link below by .*\nż-pl Sealed PDF SHA-256: [0-9a-f]{64}\nż-pl Certificate SHA-256: [0-9a-f]{64}\n/);
+    expect(files!.html).toContain('>ż-pl Download your signed files</a>');
+    expect([link(files!.text).pathname.startsWith('/files/'), link(files!.text).search]).toEqual([true, '?language=pl']);
+    expect((await f.service.openFiles(r.id, new URLSearchParams(link(files!.text).hash.slice(1)).get('t')!)).language).toBe('pl');
+  } finally { await f.db.close(); }
+});
