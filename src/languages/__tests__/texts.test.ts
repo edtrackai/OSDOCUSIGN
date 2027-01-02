@@ -30,7 +30,7 @@ it('finds no words in the pages for signing that are not in the file with the te
 
 it('has every text that the pages and the emails ask for, and no others', () => {
   const groups = new Set(Object.keys(english).map(name => name.split('.')[0]));
-  const asked = new Set(inCode(Object.values(sources).join('\n') + service).filter(text => /^[a-z]+\.[a-z_]+$/.test(text) && groups.has(text.split('.')[0])));
+  const asked = new Set(inCode(Object.values(sources).join('\n') + service + read('../../http/page-assets.ts')).filter(text => /^[a-z]+\.[a-z_]+$/.test(text) && groups.has(text.split('.')[0])));
   // Names that are put together in the code.
   const made = [...(/new Set\((\['link_invalid'[^)]*)\)/.exec(sources['logic.js']!)![1]!.matchAll(/'(\w+)'/g))].map(([, code]) => 'errors.' + code).concat('errors.other',
     [...sources['outcome-view.js']!.matchAll(/show\('(\w+)'/g)].map(([, name]) => 'outcome.' + name), [...sources['outcome-view.js']!.matchAll(/wordsAt\('([\w.]+)'/g)].map(([, name]) => name + '_at'),

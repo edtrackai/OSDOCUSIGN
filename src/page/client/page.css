@@ -121,7 +121,7 @@ fieldset { max-width: 100%; }
 .next-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-inline: calc(-1 * clamp(.75rem, 3vw, 2rem)); padding: .6rem clamp(.75rem, 3vw, 2rem); background: var(--surface); border-top: 1px solid var(--line); }
 /* Two lines at most: a long question must not cover the page. */
 .next-bar p { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.next-bar button { flex: none; min-width: 6rem; }
+.next-bar button { flex: none; min-width: 6rem; max-width: 50%; }
 .next-bar.away { visibility: hidden; }
 /* What gets the focus never stops behind the bar. */
 html.signing-page { scroll-padding-bottom: 6rem; }
@@ -142,3 +142,12 @@ html.signing-page { scroll-padding-bottom: 6rem; }
   html.signing-page { scroll-padding-bottom: 0; }
   .signing .page-frame { max-height: 70vh; }
 }
+
+/* The languages of the page, above the title. */
+#languages { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem .75rem; margin-bottom: .5rem; }
+#languages .choices { display: flex; flex-wrap: wrap; gap: .25rem; }
+#languages button { border-color: transparent; background: none; text-decoration: underline; padding-inline: .6rem; }
+#languages button[aria-pressed=true] { color: var(--ink); border-color: var(--edge); text-decoration: none; cursor: default; }
+#languages p { flex: 1 1 100%; margin: 0; text-align: end; }
+#languages p:empty { display: none; }
+#languages .draft { text-align: start; padding: .5rem .75rem; border: 2px solid #c5372c; border-radius: .25rem; font-weight: 600; }

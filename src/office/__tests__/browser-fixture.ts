@@ -1,14 +1,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, firefox, webkit, type Frame, type Page } from 'playwright-core';
 import { freePort, integration, until } from '../../__tests__/integration-fixture.js';
+import type { Languages } from '../../languages/languages.js';
 import { exampleRecord, exampleSoftware, type SignedInUser } from '../../../examples/connect/server.mjs';
 import { createClient } from '../../../examples/outside-client/client.mjs';
 
 /** The example in examples/connect as it is, on another address than the service, in a real browser. */
-export async function officeBrowser() {
+export async function officeBrowser(languages?: Languages) {
   const shots = process.env.OFFICE_SCREENSHOTS;
   const [port, strangerPort] = [await freePort(), await freePort()];
-  const f = await integration({ OFFICE_FRAME_ORIGINS: `http://localhost:${port}` });
+  const f = await integration({ OFFICE_FRAME_ORIGINS: `http://localhost:${port}` }, languages);
   const service = await f.start();
   // One key for the whole product, as the guide says. The person's company gets its account when it is first needed.
   const product = await service.keys.createAccount('Example product');

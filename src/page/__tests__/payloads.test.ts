@@ -65,12 +65,16 @@ const ui = vi.hoisted(() => {
   return { Node, controls, buttons, elements, imagePng, content, screen: vi.fn(), redraw:()=>{}, surface: new Node('div'), windowEvents:new Map<string,()=>void>() };
 });
 
+// The list of languages and the texts that it gets are tried in a real browser.
+vi.mock('../client/language.js', () => ({ showLanguages() {} }));
+vi.mock('../client/words.js', async original => ({ ...await original<object>(), learn: async () => {}, speak: async () => {} }));
 vi.mock('../client/dom.js', () => ({
   content: ui.content,
   element: (tag: string, text?: string) => new ui.Node(tag, text),
-  control: (_parent: unknown, label: string, tag = 'input') => {
+  asWritten: (node: unknown) => node,
+  control: (_parent: unknown, label: string | { textContent: string }, tag = 'input') => {
     const node = new ui.Node(tag);
-    ui.controls.set(label, node);
+    ui.controls.set(typeof label === 'string' ? label : label.textContent, node);
     return node;
   },
   goTo: (node: { focus(): void }) => node.focus(),

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { english, ENGLISH, named, readTexts, readTranslation, refusal, sayEnglish } from '../index.js';
 import { speaker } from '../say.mjs';
+import { texts as madeTexts } from './made.js';
 
 const folder = new URL('../', import.meta.url);
 const small = readTexts('a.sender\n  text: From {name}\na.pages\n  one: {count} page of {name}\n  other: {count} pages of {name}\na.most\n  text: At most {count} letters\na.end\n  text: The end');
@@ -13,6 +14,10 @@ it.each(readdirSync(folder).filter(name => name.endsWith('.txt') && name !== ENG
   // Nobody has to wait for a translation: these texts are shown in English until somebody translates them.
   if (outdated.length + missing.length) console.info(`${name}: outdated ${outdated.join(', ') || 'none'}; missing ${missing.join(', ') || 'none'}`);
   expect(faults).toEqual([]);
+});
+
+it('takes every text of today in languages with other plural forms, also where the number itself is not said', () => {
+  for (const code of ['pl', 'ro'] as const) expect(readTranslation(code, madeTexts(code))).toMatchObject({ faults: [], missing: [], outdated: [] });
 });
 
 it('says every number with the right Polish form', () => {

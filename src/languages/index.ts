@@ -78,7 +78,7 @@ export function readTranslation(language: string, file: string, from: Texts = en
     if (!old.length) fault('the English words are missing that it was made from');
     if (!Object.keys(given).length) fault('the translation is missing');
     const wanted = new Set(sentences.flatMap(each => [...places(each)]));
-    if (typeof words === 'string' ? typeof now !== 'string' : !wanted.has('count')) fault(typeof now === 'string' ? 'it has no number, so it has only one form' : 'it depends on a number, so it needs the plural forms ' + [...needed.keys()].join(', '));
+    if (typeof words === 'string' ? typeof now !== 'string' : typeof now === 'string' && !wanted.has('count')) fault(typeof now === 'string' ? 'it has no number, so it has only one form' : 'it depends on a number, so it needs the plural forms ' + [...needed.keys()].join(', '));
     else if (typeof words !== 'string') {
       for (const form of needed.keys()) if (!Object.hasOwn(words, form)) fault(`the plural form "${form}" is missing, for example for ${needed.get(form)![0]}`);
       for (const form of Object.keys(words)) if (!rules.resolvedOptions().pluralCategories.includes(form as Intl.LDMLPluralRule)) fault(`this language has no plural form "${form}"`);

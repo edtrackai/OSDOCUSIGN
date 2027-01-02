@@ -1,4 +1,4 @@
-import { words } from './words.js';
+import { language, words } from './words.js';
 
 /** @typedef {import('../../contract/model.js').PageInfo} PageInfo */
 /** @typedef {import('../../contract/model.js').FieldInput} FieldInput */
@@ -94,7 +94,7 @@ export function sameName(a,b) {
 }
 
 export function printableTime(value) {
-  return new Date(value).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}) + ' UTC';
+  return new Date(value).toLocaleString(language(),{dateStyle:'medium',timeStyle:'short',timeZone:'UTC',numberingSystem:'latn'}) + ' UTC';
 }
 
 export function saveBytes(bytes,name,type='application/pdf') {

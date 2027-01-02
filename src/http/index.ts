@@ -6,6 +6,7 @@ import { canonical } from '../canonical.js';
 import * as c from '../contract/index.js';
 import { registerHttpDrain } from '../server.js';
 import { named } from '../languages/index.js';
+import type { Languages } from '../languages/languages.js';
 import { pageAssets } from './page-assets.js';
 import { openapi } from './openapi.js';
 import { download, defaultDownloadTimeouts, type DownloadTimeouts } from './downloads.js';
@@ -21,6 +22,8 @@ interface Dependencies {
   clock: c.Clock;
   logger: c.Logger;
   pages: Router;
+  /** Those that the pages for signing can be in. */
+  languages?: Languages;
   proofSigner: c.ProofSigner;
   downloadTimeouts?: DownloadTimeouts;
   linkBodyLimits?: LinkBodyLimits;
@@ -362,7 +365,7 @@ function send(res: Response, status: number, body: unknown) {
   return res.status(status).json(body);
 }
 
-export function createHttpApp({ signing, keys, office, templates, looks, webhooks, store, clock, logger, pages, proofSigner, trustProxy = false, downloadTimeouts = defaultDownloadTimeouts, linkBodyLimits = LINK_BODY_LIMITS,
+export function createHttpApp({ signing, keys, office, templates, looks, webhooks, store, clock, logger, pages, languages, proofSigner, trustProxy = false, downloadTimeouts = defaultDownloadTimeouts, linkBodyLimits = LINK_BODY_LIMITS,
   officeBodyLimits = OFFICE_BODY_LIMITS, officeAnswerLimits = OFFICE_ANSWER_LIMITS, officeUploadLimits = OFFICE_UPLOAD_LIMITS }: Dependencies): express.Express {
   const app = express();
   const linkBody = boundedBodyReader(linkBodyLimits), officeBody = boundedBodyReader(officeBodyLimits), answerOffice = boundedAnswers(officeAnswerLimits);
@@ -829,7 +832,7 @@ export function createHttpApp({ signing, keys, office, templates, looks, webhook
     res.type('application/json').send(descriptionBytes);
   }));
   app.get(c.SYSTEM_ROUTES.proofKeys,validateSystemRequest,(_req,res)=>res.type('application/json').send(keyDocument));
-  app.use(pageAssets());
+  app.use(pageAssets(languages));
   app.use(pages);
   app.use((_req, _res, next) => next(new c.EsignError('not_found')));
   app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {

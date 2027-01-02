@@ -26,6 +26,24 @@ page.busy
   one: The service is busy. Trying again in {count} second.
   other: The service is busy. Trying again in {count} seconds.
 
+# --- The list of languages at the top ----------------------------------------
+# It is only there when the operator has switched on other languages. Each one stands there by its own name.
+
+# What the list is called, for people who cannot see it.
+language.label
+  text: Language
+# A button for somebody whose browser prefers your language while the page is in another one. Name your own language here, and not English.
+language.offer
+  text: Read this page in English
+# Read out after the change. Name your own language here too.
+language.changed
+  text: This page is now in English.
+language.agree_again
+  text: Your agreement is no longer ticked. Read the words in this language and tick the box again.
+# Only on a trial on the operator's own computer.
+language.draft
+  text: Draft translation. Not for real signatures.
+
 # --- When something does not work -------------------------------------------
 
 errors.link_invalid

@@ -16,17 +16,24 @@ export function button(text, parent, action, primary = false) {
   node.addEventListener('click', action);
   return node;
 }
+/** `label` is a text, or an element with one. */
 export function control(parent, label, tag = 'input', type = 'text') {
-  const wrapper = element('label', label, parent);
+  const wrapper = element('label', undefined, parent);
+  wrapper.append(label);
   const node = element(tag, undefined, wrapper);
   if (tag === 'input') node.type = type;
   return node;
 }
 /** Puts the focus on a field and the field in the middle of the screen, clear of the bar at the bottom. */
 export function goTo(node) { node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'center' }); }
-export function screen(title, message) {
+/** Words of the sender or of the document. Nobody knows their language, so a screen reader must not take them for the one of the page. */
+export function asWritten(node) { node.lang = ''; node.dir = 'auto'; return node; }
+/** `written` says that the title is the one of the document. */
+export function screen(title, message, written = false) {
   content.replaceChildren();
   heading.textContent = title;
+  if (written) asWritten(heading);
+  else for (const name of ['lang', 'dir']) heading.removeAttribute(name);
   document.title = title;
   status.textContent = message;
   heading.focus();

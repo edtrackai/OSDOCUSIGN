@@ -1,4 +1,4 @@
-import { element, button, control, goTo } from './dom.js';
+import { asWritten, element, button, control, goTo } from './dom.js';
 import { answerLength, describeAnswer } from './inputs.js';
 import { errorMessage } from './logic.js';
 import { formIssues } from './form-issues.js';
@@ -117,9 +117,9 @@ export function inputForm(view, call, draft, changed) {
       if (kind === 'checkbox') {
         const wrapper = element('label', undefined, ask);
         node = element('input', undefined, wrapper); node.type = 'checkbox'; node.checked = before === true;
-        element('span', label, wrapper);
+        asWritten(element('span', label, wrapper));
       } else {
-        node = control(ask, symbol ? words('asking.in_currency', { question: label, symbol }) : label, kind === 'lines' ? 'textarea' : 'input', kind === 'date' ? 'date' : 'text');
+        node = control(ask, symbol ? words('asking.in_currency', { question: label, symbol }) : asWritten(element('span', label)), kind === 'lines' ? 'textarea' : 'input', kind === 'date' ? 'date' : 'text');
         if (kind === 'lines') node.rows = 3;
         if (kind === 'money') node.inputMode = 'decimal';
         node.autocomplete = 'off'; node.maxLength = 10000; node.value = typeof before === 'string' ? before : '';

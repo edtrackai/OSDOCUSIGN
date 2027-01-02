@@ -82,7 +82,7 @@ export async function startService(config: Config, options: {
     const looks = createLookService({ store, pdf, logger });
     const office = createOfficeSessionService({ store, clock, ids, baseUrl: config.baseUrl, checkStart: signing.checkStart, looks });
     const templates = createTemplateService({ store, blobs, pdf, clock, ids });
-    const app = createHttpApp({ signing, keys, office, templates, looks, webhooks, store, clock, logger, proofSigner, pages: createPageRouter({ officeFrameOrigins: config.officeFrameOrigins }), trustProxy: config.trustProxy });
+    const app = createHttpApp({ signing, keys, office, templates, looks, webhooks, store, clock, logger, proofSigner, pages: createPageRouter({ officeFrameOrigins: config.officeFrameOrigins }), languages, trustProxy: config.trustProxy });
     const worker = createWorker({ system: store.system, signing, webhooks, clock, logger, retryDelaySeconds });
     const service = await serve(app, config.port, { ping: () => store.ping(), close },
       { start: () => { if (options.runWorker !== false) worker.start(); }, stop: () => worker.stop(), pending: worker.pending }, logger, undefined, undefined, config.listenHost);

@@ -7,7 +7,8 @@ import { placement } from './place.js';
 import { files } from './files.js';
 import { captureLink } from './session.js';
 import { showLook } from './look.js';
-import { words } from './words.js';
+import { firstLanguage, showLanguages } from './language.js';
+import { speak, words } from './words.js';
 
 captureLink(window.location);
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
@@ -36,14 +37,18 @@ async function call(name, ...rest) {
   return answer;
 }
 let starting=false;
+// Only for people who sign. The page for placing boxes is in English. Without the texts of another language, English has to do.
+const first = logo === 'placementLogo' ? Promise.resolve() : speak(firstLanguage()).catch(() => {});
 async function start() {
   if(starting)return;
   starting=true;
+  await first;
   screen(words('page.loading'), words('page.wait'));
   try {
     const open = location.pathname.startsWith('/sign/') ? signing : location.pathname.startsWith('/files/') ? files : placement;
     await open(call);
   } catch (error) {
+    showLanguages();
     screen(words('page.unavailable'), issueMessage(error)||errorMessage(error.code));
     if (error.code !== 'link_invalid') button(words('page.try_again'), content, start);
   } finally {starting=false;}

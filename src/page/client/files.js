@@ -1,11 +1,18 @@
 import { issueMessage } from './form-issues.js';
 import { button, content, element, screen } from './dom.js';
+import { showLanguages } from './language.js';
 import { errorMessage, printableTime, saveBytes, verifyFile } from './logic.js';
-import { words } from './words.js';
+import { speak, words } from './words.js';
 
 export async function files(call) {
   const view = await call('openFiles');
-  screen(view.title, words('files.about', { name: view.signerName, sender: view.senderName }));
+  await speak(view.language);
+  show(call, view);
+}
+function show(call, view) {
+  screen(view.title, words('files.about', { name: view.signerName, sender: view.senderName }), true);
+  // Only for this window. The emails are already sent.
+  showLanguages(async code => { await speak(code); show(call, view); return ''; });
   element('p', words('files.times', { completed: printableTime(view.completedAt), expires: printableTime(view.expiresAt) }), content);
   element('p', words('files.proof_note'), content);
   for (const entry of view.files) {

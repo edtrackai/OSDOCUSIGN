@@ -1,5 +1,5 @@
 import { getDocument, PDFWorker } from './pdf/pdf.mjs';
-import { element, button, control } from './dom.js';
+import { asWritten, element, button, control } from './dom.js';
 import { percentages, point, sha256 } from './logic.js';
 import { navigationState, readingProgress, pageReadable, readingText, recommendedZoom, zoomLevels, pageRenderBudget } from './reading.js';
 import { isHarmlessPdfWarning } from './pdf-warnings.js';
@@ -151,13 +151,14 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
   const page=element('div',undefined,frame);page.className='page';
   const tiny=element('div',undefined,section);tiny.hidden=true;tiny.className='small-text';
   element('h3',words('reading.too_small'),tiny);
-  const tinyFull=element('p','',tiny);tinyFull.className='transcript';tinyFull.tabIndex=0;
+  const tinyFull=asWritten(element('p','',tiny));tinyFull.className='transcript';tinyFull.tabIndex=0;
   const text=element('details',undefined,section);
   element('summary',words('reading.page_text'),text);
   element('p',words('reading.page_text_note'),text);
   const transcript=element('p','',text);transcript.className='transcript';
   function persist() { if(progressKey)writeTab(progressKey,progress.snapshot()); }
-  function notify() { persist();onPage?.(current,progress.remaining,rendered); }
+  // Another viewer may have taken over, with more pages read than this one knows.
+  function notify() { if(disposed)return;persist();onPage?.(current,progress.remaining,rendered); }
   function dimensions() {
     const info=pages[current-1];
     page.style.width=zoomLevels[zoomIndex]*100+'%';
@@ -308,7 +309,9 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
       if(pdf.incomplete)throw new Error('Incomplete document');
       page.append(preview);
       extractedItems=extracted.items;updateReadingText();budget.record();
-      transcript.textContent=transcriptOf(extracted.items)||words('reading.no_text');
+      const inFile=transcriptOf(extracted.items);
+      transcript.textContent=inFile||words('reading.no_text');
+      if(inFile)asWritten(transcript);else for(const name of ['lang','dir'])transcript.removeAttribute(name);
       rendered=true;failed=false;overlay();
       recordRead(previewScale>=cssScale());
     } catch {clearCanvas(preview);preview=undefined;failure();}
