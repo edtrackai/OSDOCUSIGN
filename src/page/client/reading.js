@@ -1,3 +1,5 @@
+import { words } from './words.js';
+
 /** @param {number} total */
 export function readingProgress(total, restored = []) {
   const read = new Set((Array.isArray(restored)?restored:[]).filter(n => Number.isInteger(n) && n >= 1 && n <= total));
@@ -28,13 +30,13 @@ export function navigationState(current, total, loading, failed) {
   return { previous: !loading && current > 1, next: !loading && current < total, retry: !loading && failed };
 }
 
-/** @param {number} remaining @param {number} total @param {boolean} signature @param {boolean} consent @param {boolean} busy */
+/** What is missing, in the order of the page. `step` says where it is done. @param {number} remaining @param {number} total @param {boolean} signature @param {boolean} consent @param {boolean} busy */
 export function signingRequirements(remaining, total, signature, consent, busy) {
-  if (busy) return ['Sending…'];
+  if (busy) return [{ step: 'busy', message: words('signing.sending') }];
   const messages = [];
-  if (remaining) messages.push('Read ' + remaining + (remaining < total ? ' more ' : ' ') + (remaining === 1 ? 'page' : 'pages'));
-  if (!signature) messages.push('Add your signature');
-  if (!consent) messages.push('Tick the box to agree');
+  if (remaining) messages.push({ step: 'read', message: words(remaining < total ? 'step.read_more' : 'step.read', { count: remaining }) });
+  if (!signature) messages.push({ step: 'sign', message: words('step.add_signature') });
+  if (!consent) messages.push({ step: 'agree', message: words('step.agree') });
   return messages;
 }
 

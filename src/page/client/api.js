@@ -1,6 +1,7 @@
 import { routes } from './routes.js';
 import { retryDocument } from './retry-document.js';
 import { captureLink } from './session.js';
+import { words } from './words.js';
 
 /** @param {Response} response @param {(message:string)=>void} progress */
 export async function readBytes(response, progress = () => {}) {
@@ -9,14 +10,14 @@ export async function readBytes(response, progress = () => {}) {
   if (!reader) return await response.arrayBuffer();
   const chunks = [];
   let size = 0;
-  progress('Downloading…');
+  progress(words('page.downloading'));
   try {
     for (;;) {
       const {done,value} = await reader.read();
       if (done) break;
       chunks.push(value);
       size += value.byteLength;
-      progress(total ? 'Downloading ' + Math.min(100,Math.floor(100*size/total)) + '%' : 'Downloaded ' + Math.ceil(size/1024) + ' KiB');
+      progress(total ? words('page.downloading_percent', { percent: Math.min(100,Math.floor(100*size/total)) }) : words('page.downloaded', { size: Math.ceil(size/1024) }));
     }
     const bytes = new Uint8Array(size);
     let offset = 0;

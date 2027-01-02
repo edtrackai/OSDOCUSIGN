@@ -1,3 +1,5 @@
+import { words } from './words.js';
+
 // Retry only the document GET. Mutations must always remain explicit.
 export async function retryDocument(send, busy, wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
   for (let retries = 0; ; retries++) {
@@ -7,7 +9,7 @@ export async function retryDocument(send, busy, wait = ms => new Promise(resolve
     const ms = /^\d+$/.test(header) ? Number(header) * 1000 : Math.max(0, Date.parse(header) - Date.now());
     if (!Number.isFinite(ms) || ms > 2_147_483_647) return response;
     await response.body?.cancel();
-    busy('The service is busy. Trying again in ' + Math.ceil(ms / 1000) + ' seconds.');
+    busy(words('page.busy', { count: Math.ceil(ms / 1000) }));
     await wait(ms);
   }
 }

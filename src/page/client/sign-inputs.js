@@ -2,13 +2,15 @@ import { element, button, control, goTo } from './dom.js';
 import { answerLength, describeAnswer } from './inputs.js';
 import { errorMessage } from './logic.js';
 import { formIssues } from './form-issues.js';
+import { words } from './words.js';
 
-const quoted = text => '“' + text + '”';
+const quoted = text => words('asking.quoted', { text });
 /** A question can have 200 letters. What comes next is said in a few words. */
 const brief = text => { const letters = [...text]; return quoted(letters.length > 50 ? letters.slice(0, 49).join('').trimEnd() + '…' : text); };
 // Boxes may touch, so the right edge already belongs to the next one.
 const inside = (line, box) => line.page === box.page && line.x >= box.x && line.x < box.x + box.width && line.y >= box.y && line.y <= box.y + box.height;
-export const pagesOf = boxes => { const pages = [...new Set(boxes.map(box => box.page))].sort((one, two) => one - two); return (pages.length === 1 ? 'page ' : 'pages ') + pages.join(', '); };
+/** How many pages the boxes stand on, and which. */
+export const pagesOf = boxes => { const pages = [...new Set(boxes.map(box => box.page))].sort((one, two) => one - two); return { count: pages.length, pages: pages.join(', ') }; };
 const crosses = boxes => boxes.map(box => ({ ...box, cross: true }));
 
 /**
@@ -43,7 +45,7 @@ export function inputForm(view, call, draft, changed) {
   }
   function describe(row) {
     const box = row.boxes[0], printed = lines.filter(line => inside(line, box)).map(line => line.text).join(' ');
-    row.printed.textContent = printed && printed.replace(/\s+/g, ' ') !== row.value().trim().replace(/\s+/g, ' ') ? 'Printed as: ' + printed : '';
+    row.printed.textContent = printed && printed.replace(/\s+/g, ' ') !== row.value().trim().replace(/\s+/g, ' ') ? words('asking.printed_as', { text: printed }) : '';
   }
 
   /** Asks the service for the exact printed lines. One question at a time, and only the last answer counts. */
@@ -56,16 +58,16 @@ export function inputForm(view, call, draft, changed) {
           const asked = typed();
           if (asked === checkedAs) return true;
           if (nothingTyped()) { lines = []; checkedAs = asked; show([], false); return true; }
-          state.textContent = 'Checking what will be printed…'; retry.hidden = true;
+          state.textContent = words('asking.checking'); retry.hidden = true;
           const result = await call('previewAnswers', given());
           if (typed() !== asked) continue;
           lines = result.lines; checkedAs = asked;
           show(formIssues(result), false); rows.forEach(describe);
-          state.textContent = result.issues.length ? '' : 'The document shows what will be printed.';
+          state.textContent = result.issues.length ? '' : words('asking.as_printed');
           return !result.issues.length;
         }
       } catch (error) {
-        state.textContent = errorMessage(error.code) + ' What you filled in could not be checked yet, and it is still here.'; retry.hidden = false;
+        state.textContent = errorMessage(error.code) + ' ' + words('asking.not_checked'); retry.hidden = false;
         throw error;
       } finally { checking = null; changed(false); }
     })();
@@ -74,7 +76,7 @@ export function inputForm(view, call, draft, changed) {
 
   function edited(row) {
     mark(row, row.input && typeof row.value() === 'string' && row.input.maxLength && answerLength(row.value()) > row.input.maxLength
-      ? quoted(row.input.label) + ' can have at most ' + row.input.maxLength + ' letters. This has ' + answerLength(row.value()) + '.' : '');
+      ? words('asking.too_long', { question: quoted(row.input.label), most: row.input.maxLength, count: answerLength(row.value()) }) : '');
     // A text that is being changed no longer stands on the page as it was.
     if (row.input?.kind !== 'checkbox') { lines = lines.filter(line => !row.boxes.some(box => inside(line, box))); row.printed.textContent = ''; state.textContent = ''; checkedAs = null; }
     changed(true);
@@ -88,12 +90,12 @@ export function inputForm(view, call, draft, changed) {
     [about, row.printed, row.issue].forEach((part, index) => { part.id = 'answer-' + number + '-' + index; });
     node.setAttribute('aria-describedby', [about.id, row.printed.id, row.issue.id].join(' '));
     let place = -1;
-    const look = button('Show', about, () => {
+    const look = button(words('asking.show'), about, () => {
       place = (place + 1) % rowBoxes.length;
       return documentView.reveal(rowBoxes[place]);
     });
     node.addEventListener('focus', () => { const here = rowBoxes.find(box => box.page === documentView.current); if (here) documentView.select(here); });
-    look.setAttribute('aria-label', 'Show on the page: ' + (input ? input.label : 'Your initials'));
+    look.setAttribute('aria-label', words('asking.show_on_page', { question: input ? input.label : words('asking.your_initials') }));
     node.addEventListener(input?.kind === 'checkbox' ? 'change' : 'input', () => edited(row));
     if (input?.kind !== 'checkbox') node.addEventListener('blur', leave);
     // A date that is only half there is not reported as a change.
@@ -103,10 +105,10 @@ export function inputForm(view, call, draft, changed) {
   function build(parent, documentView, displayed) {
     if (!inputs.length && !ownInitials.length) return;
     section = element('section', undefined, parent);
-    element('h2', 'To fill in', section);
-    element('p', 'Fill in everything that does not say it can stay empty.', section);
-    element('p', 'Before you start: every signer and the sender get the finished PDF and its certificate. Both show what you fill in here, together with your name.' +
-      (view.signers.length > 1 ? ' People who sign after you already see it before they sign. People who sign at the same time as you see it when the document is finished.' : ''), section);
+    element('h2', words('asking.title'), section);
+    element('p', words('asking.all'), section);
+    element('p', words('asking.who_sees') +
+      (view.signers.length > 1 ? ' ' + words('asking.later_signers') : ''), section);
     let next = 0;
     for (const input of inputs) {
       const { key, label, kind, required, symbol, maxLength } = input, ask = element('div', undefined, section); ask.className = 'ask';
@@ -117,7 +119,7 @@ export function inputForm(view, call, draft, changed) {
         node = element('input', undefined, wrapper); node.type = 'checkbox'; node.checked = before === true;
         element('span', label, wrapper);
       } else {
-        node = control(ask, label + (symbol ? ', in ' + symbol : ''), kind === 'lines' ? 'textarea' : 'input', kind === 'date' ? 'date' : 'text');
+        node = control(ask, symbol ? words('asking.in_currency', { question: label, symbol }) : label, kind === 'lines' ? 'textarea' : 'input', kind === 'date' ? 'date' : 'text');
         if (kind === 'lines') node.rows = 3;
         if (kind === 'money') node.inputMode = 'decimal';
         node.autocomplete = 'off'; node.maxLength = 10000; node.value = typeof before === 'string' ? before : '';
@@ -125,18 +127,18 @@ export function inputForm(view, call, draft, changed) {
       node.setAttribute('aria-required', String(required));
       const own = displayed.slice(next, next += input.boxes.length);
       add(ask, input, own, documentView, node, () => kind === 'checkbox' ? node.checked : node.value,
-        (!required ? 'Can stay empty. ' : kind === 'checkbox' ? 'Has to be ticked. ' : '') +
-        (kind === 'money' ? 'For example 1250.50. ' : '') + (maxLength ? 'Up to ' + maxLength + ' letters. ' : '') + 'On ' + pagesOf(own) + '.');
+        (!required ? words('asking.can_stay_empty') + ' ' : kind === 'checkbox' ? words('asking.has_to_be_ticked') + ' ' : '') +
+        (kind === 'money' ? words('asking.amount_example') + ' ' : '') + (maxLength ? words('asking.up_to', { count: maxLength }) + ' ' : '') + words('asking.on_pages', pagesOf(own)));
     }
     if (ownInitials.length) {
       const ask = element('div', undefined, section); ask.className = 'ask';
-      const node = control(ask, 'Your initials'); node.maxLength = 20; node.autocomplete = 'off';
+      const node = control(ask, words('asking.your_initials')); node.maxLength = 20; node.autocomplete = 'off';
       node.value = typeof draft?.initials === 'string' ? draft.initials : view.initials?.proposal ?? '';
       node.setAttribute('aria-required', 'true');
-      add(ask, null, ownInitials, documentView, node, () => node.value, '1 to 5 letters, typed once. On ' + pagesOf(ownInitials) + '.');
+      add(ask, null, ownInitials, documentView, node, () => node.value, words('asking.initials_hint') + ' ' + words('asking.on_pages', pagesOf(ownInitials)));
     }
     state = element('p', '', section); state.setAttribute('role', 'status');
-    retry = button('Check again', section, leave); retry.hidden = true;
+    retry = button(words('asking.check_again'), section, leave); retry.hidden = true;
     leave();
   }
   return {
@@ -152,12 +154,16 @@ export function inputForm(view, call, draft, changed) {
     /** What is missing before signing, in words, and where it is done. */
     missing() {
       const empty = rows.filter(wanted), messages = [], add = (message, node) => messages.push({ message, go: () => goTo(node) });
-      if (empty.length) add((empty[0].input?.kind === 'checkbox' ? 'Tick ' : 'Fill in ') + (empty[0].input ? brief(empty[0].input.label) : 'your initials') + (empty.length > 1 ? ' and ' + (empty.length - 1) + ' more' : ''), empty[0].node);
+      if (empty.length) {
+        // The initials come last, so nothing is missing after them.
+        const { input, node } = empty[0], left = empty.length - 1;
+        add(input ? words((input.kind === 'checkbox' ? 'step.tick' : 'step.fill_in') + (left ? '_more' : ''), { question: brief(input.label), count: left }) : words('step.initials'), node);
+      }
       const half = rows.find(row => row.node.validity?.badInput);
-      if (half) add('Complete the date for ' + brief(half.input.label) + ', or empty it', half.node);
+      if (half) add(words('step.complete_date', { question: brief(half.input.label) }), half.node);
       const wrong = rows.find(row => row.issue.textContent);
-      if (wrong) add('Correct what you filled in', wrong.node);
-      else if (rows.length && typed() !== checkedAs) messages.push({ message: 'Wait until what you filled in is checked', go() { if (retry.hidden) leave(); goTo(retry.hidden ? state : retry); } });
+      if (wrong) add(words('step.correct'), wrong.node);
+      else if (rows.length && typed() !== checkedAs) messages.push({ message: words('step.wait_for_check'), go() { if (retry.hidden) leave(); goTo(retry.hidden ? state : retry); } });
       return messages;
     },
     /** The last check before signing. False when something has to be looked at again. */
@@ -170,7 +176,7 @@ export function inputForm(view, call, draft, changed) {
       catch (error) { checkedAs = known; retry.hidden = true; state.textContent = ''; throw error; }
     },
     busy(on) { if (section) section.inert = on; },
-    label: path => { const row = mine({ path }); return row ? row.input?.label ?? 'Your initials' : ''; },
+    label: path => { const row = mine({ path }); return row ? row.input?.label ?? words('asking.your_initials') : ''; },
     has: path => Boolean(mine({ path })),
   };
 }

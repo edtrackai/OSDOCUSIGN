@@ -1,4 +1,5 @@
 import { element, button } from './dom.js';
+import { words } from './words.js';
 
 // Somebody who presses Next twice, or holds the key, must not sign or agree with the second press.
 const STILL_MS = 600;
@@ -6,11 +7,11 @@ const STILL_MS = 600;
 /** Says at the bottom of the screen what comes next, and takes people there. It never signs anything. */
 export function nextBar(parent) {
   const bar = element('div', undefined, parent); bar.className = 'next-bar';
-  bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'What comes next');
+  bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', words('bar.name'));
   const text = element('p', '', bar); text.id = 'next-step';
   let step, ready = false, busy = false, moved = -Infinity, led;
   const seen = new Map();
-  const go = button('Next', bar, () => { step?.go(); led = document.activeElement; moved = performance.now(); }, true); go.setAttribute('aria-describedby', text.id);
+  const go = button(words('bar.next'), bar, () => { step?.go(); led = document.activeElement; moved = performance.now(); }, true); go.setAttribute('aria-describedby', text.id);
   function place() { bar.classList.toggle('away', Boolean(busy || seen.get('always') || (ready && seen.get('ready')))); }
   const watches = [];
   // The time of the press counts, not the time when a busy page gets to it or when the key is let go.

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import type { RequestHandler } from 'express';
+import { english } from '../languages/index.js';
 import { LINK_ROUTES, OFFICE_ROUTES, PAGE_ROUTES, SENDER_CONFIRMATION } from '../contract/index.js';
 
 const root = fileURLToPath(new URL('../page/client/', import.meta.url));
@@ -22,6 +23,8 @@ function buildAssets() {
   }
   add('routes.js', Buffer.from('export const routes = ' + JSON.stringify(LINK_ROUTES) + ';'));
   add('office-routes.js', Buffer.from('export const routes = ' + JSON.stringify(OFFICE_ROUTES) + ';\nexport const confirmation = ' + JSON.stringify(SENDER_CONFIRMATION) + ';'));
+  add('texts.js', Buffer.from('export const texts = ' + JSON.stringify(english) + ';'));
+  add('say.js', readFileSync(new URL('../languages/say.mjs', import.meta.url)));
   for (const name of ['pdf', 'pdf.worker']) {
     const bytes = readFileSync(join(pdf, 'legacy/build', name + '.min.mjs'));
     add('pdf/' + name + '.mjs', bytes);

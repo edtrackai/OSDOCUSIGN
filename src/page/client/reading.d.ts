@@ -10,7 +10,7 @@ export function readingProgress(total: number, restored?: number[]): {
 export function navigationState(current: number, total: number, loading: boolean, failed: boolean): {
   previous: boolean; next: boolean; retry: boolean;
 };
-export function signingRequirements(remaining: number, total: number, signature: boolean, consent: boolean, busy: boolean): string[];
+export function signingRequirements(remaining: number, total: number, signature: boolean, consent: boolean, busy: boolean): { step: 'busy' | 'read' | 'sign' | 'agree'; message: string }[];
 export function mutationOutcome(restored?:string[]): {snapshot():string[];failure(action: string, code: unknown): string | null};
 
 export function pageReadable(smallest:number|null,density:number,zoomed:boolean,sharp:boolean):boolean;

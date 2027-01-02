@@ -1,3 +1,5 @@
+import { words } from './words.js';
+
 /** @typedef {import('../../contract/model.js').PageInfo} PageInfo */
 /** @typedef {import('../../contract/model.js').FieldInput} FieldInput */
 
@@ -47,27 +49,10 @@ export function percentages(box, page) {
     width: box.width / page.widthPt * 100, height: box.height / page.heightPt * 100 };
 }
 
+const knownErrors = new Set(['link_invalid','not_your_turn','invalid_state','field_out_of_bounds','hash','unavailable','rate_limited','invalid_request','connection','document_unreadable',
+  'document_too_large','not_ready','not_found','invalid_json','document_not_opened']);
 /** @param {unknown} code */
-export function errorMessage(code) {
-  switch (code) {
-    case 'link_invalid': return 'This link does not work or has expired. Ask the sender for a new link.';
-    case 'not_your_turn': return 'It is not your turn yet. Another signer must sign first.';
-    case 'invalid_state': return 'This document is no longer available for this action.';
-    case 'field_out_of_bounds': return 'A box does not fit on its page.';
-    case 'hash': return 'The document could not be verified. Check your connection and try again. If it still fails, contact the sender.';
-    case 'unavailable': return 'The service is busy. Please try again.';
-    case 'rate_limited': return 'Too many attempts. Please wait and try again.';
-    case 'invalid_request': return 'Please check the details and try again.';
-    case 'connection': return 'Connection lost. Check your connection and try again.';
-    case 'document_unreadable': return 'The document could not be opened. Check your connection and reload, or ask the sender for a new PDF.';
-    case 'document_too_large': return 'The document is too large. Ask the sender for a smaller PDF.';
-    case 'not_ready': return 'The files are not ready yet. Please try again later.';
-    case 'not_found': return 'The document was not found. Ask the sender.';
-    case 'invalid_json': return 'The request could not be read. Reload the page and try again.';
-    case 'document_not_opened': return 'The document must be downloaded before signing. Reload the page and try again.';
-    default: return 'Something went wrong. Please try again.';
-  }
-}
+export const errorMessage = code => words('errors.' + (knownErrors.has(code) ? code : 'other'));
 
 export function singleAction() {
   let active = false;

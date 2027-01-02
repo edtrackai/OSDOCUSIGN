@@ -1,3 +1,5 @@
+import { words } from './words.js';
+
 export function formIssues(error){
   return Array.isArray(error?.issues)?error.issues.filter(issue=>typeof issue?.path==='string'&&typeof issue.message==='string'):[];
 }
@@ -13,16 +15,16 @@ export function placementIssues(error,fields,signers){
   });
 }
 export function signingIssueLabel(path){
-  if(path.startsWith('signature.typedName'))return 'Your name';
-  if(path.startsWith('signature.imagePng'))return 'Signature drawing';
-  if(path.startsWith('signature.nameDifferenceAccepted'))return 'Different name confirmation';
-  if(path.startsWith('consent'))return 'Agreement';
-  if(path.startsWith('reason'))return 'Reason';
-  if(path==='printedDate')return 'Printed date';
-  if(path==='documentSha256')return 'Document';
+  if(path.startsWith('signature.typedName'))return words('about.name');
+  if(path.startsWith('signature.imagePng'))return words('about.drawing');
+  if(path.startsWith('signature.nameDifferenceAccepted'))return words('about.different_name');
+  if(path.startsWith('consent'))return words('about.agreement');
+  if(path.startsWith('reason'))return words('about.reason');
+  if(path==='printedDate')return words('about.printed_date');
+  if(path==='documentSha256')return words('about.document');
   // The service names the question itself.
   if(path.startsWith('answers.')||path==='initials')return '';
-  if(path==='earlierAnswersSha256')return 'What others filled in';
+  if(path==='earlierAnswersSha256')return words('about.other_answers');
   return path;
 }
 export function issueMessage(error){return formIssues(error).map(issue=>issue.message).join('\n');}

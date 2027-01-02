@@ -1,3 +1,5 @@
+import { words } from './words.js';
+
 // What signers fill in, as both placing pages and the signing page show it.
 export const inputKinds = { checkbox: 'Tick box', text: 'One line of text', lines: 'Text with several lines', date: 'A date', money: 'An amount of money' };
 /** The types of boxes that can be placed for a person. Those with a `size` start with it. */
@@ -76,4 +78,4 @@ export function onEveryPage(box, pages, fields, most) {
 /** The same count as the service uses for the longest answer. */
 export const answerLength = text => text.trim().normalize('NFC').length;
 /** What somebody else filled in, in quotation marks so that it never looks like a sentence of the page. */
-export const describeAnswer = answer => answer === true ? 'ticked' : answer === false ? 'not ticked' : answer === '' ? 'left empty' : '“' + answer + '”';
+export const describeAnswer = answer => answer === true ? words('answer.ticked') : answer === false ? words('answer.not_ticked') : answer === '' ? words('answer.empty') : words('asking.quoted', { text: answer });

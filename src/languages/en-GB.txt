@@ -1,0 +1,502 @@
+# Every text that somebody who signs can read: the pages and the emails. The refusals that the service writes are not here yet.
+#
+# Each text has a name, and below it the words. {like_this} is a place that is filled in later. Keep it exactly as it is.
+# A text with "one" and "other" depends on {count}.
+
+# --- Every page -------------------------------------------------------------
+
+page.loading
+  text: Loading document
+page.wait
+  text: Please wait.
+page.unavailable
+  text: Document unavailable
+page.try_again
+  text: Try again
+page.downloading
+  text: Downloading…
+page.downloading_percent
+  text: Downloading {percent}%
+# KiB is a unit for the size of a file.
+page.downloaded
+  text: Downloaded {size} KiB
+page.busy
+  text: The service is busy. Trying again in {count} seconds.
+
+# --- When something does not work -------------------------------------------
+
+errors.link_invalid
+  text: This link does not work or has expired. Ask the sender for a new link.
+errors.not_your_turn
+  text: It is not your turn yet. Another signer must sign first.
+errors.invalid_state
+  text: This document is no longer available for this action.
+errors.field_out_of_bounds
+  text: A box does not fit on its page.
+errors.hash
+  text: The document could not be verified. Check your connection and try again. If it still fails, contact the sender.
+errors.unavailable
+  text: The service is busy. Please try again.
+errors.rate_limited
+  text: Too many attempts. Please wait and try again.
+errors.invalid_request
+  text: Please check the details and try again.
+errors.connection
+  text: Connection lost. Check your connection and try again.
+errors.document_unreadable
+  text: The document could not be opened. Check your connection and reload, or ask the sender for a new PDF.
+errors.document_too_large
+  text: The document is too large. Ask the sender for a smaller PDF.
+errors.not_ready
+  text: The files are not ready yet. Please try again later.
+errors.not_found
+  text: The document was not found. Ask the sender.
+errors.invalid_json
+  text: The request could not be read. Reload the page and try again.
+errors.document_not_opened
+  text: The document must be downloaded before signing. Reload the page and try again.
+errors.other
+  text: Something went wrong. Please try again.
+
+# --- What became of it ------------------------------------------------------
+# The first two stand in front of one of the others, with a space between them.
+
+outcome.you_signed
+  text: You signed on {time}.
+outcome.recorded
+  text: Your signature was recorded.
+outcome.ended
+  text: Request ended
+outcome.no_pdf
+  text: The signed PDF could not be produced. The request ended. Contact the sender for more information.
+outcome.no_pdf_at
+  text: The signed PDF could not be produced. The request ended on {time}. Contact the sender for more information.
+outcome.cancelled
+  text: Request cancelled
+outcome.was_cancelled
+  text: The request was cancelled. Contact the sender for more information.
+outcome.was_cancelled_at
+  text: The request was cancelled on {time}. Contact the sender for more information.
+outcome.expired
+  text: Request expired
+outcome.has_expired
+  text: The request expired.
+outcome.has_expired_at
+  text: The request expired on {time}.
+outcome.decline_recorded
+  text: Decline recorded
+outcome.you_declined
+  text: You declined. The request has ended.
+outcome.you_declined_at
+  text: You declined on {time}. The request has ended.
+outcome.your_decline
+  text: The service recorded your decline.
+outcome.declined
+  text: Request declined
+outcome.other_declined
+  text: Another signer declined the request.
+outcome.other_declined_at
+  text: Another signer declined the request on {time}.
+outcome.completed
+  text: Document completed
+outcome.files_ready
+  text: Your signed files were ready. Ask the sender if the email with the files does not arrive.
+outcome.files_ready_at
+  text: Your signed files were ready on {time}. Ask the sender if the email with the files does not arrive.
+outcome.signature_recorded
+  text: Signature recorded
+outcome.no_pdf_yet
+  text: Everyone has signed, but the signed PDF could not be produced yet. You do not need to sign again. Contact the sender for more information.
+outcome.preparing
+  text: Everyone has signed. The files are being prepared.
+outcome.waiting
+  text: Waiting for other signers.
+outcome.unavailable
+  text: Outcome unavailable
+outcome.not_found
+  text: The service cannot find the outcome for this link. Ask the sender to confirm what happened.
+outcome.checking
+  text: Checking your outcome
+# The next three stand in front of outcome.no_connection.
+outcome.tab_signed
+  text: This tab previously received confirmation of your signature.
+outcome.tab_declined
+  text: This tab previously received confirmation of your decline.
+outcome.tab_sent
+  text: This tab remembers sending a response.
+outcome.no_connection
+  text: The service cannot be reached to check the current outcome. Trying again.
+outcome.not_signed
+  text: Not signed yet
+outcome.open_again
+  text: The service reports that you have not signed yet. Try opening the document again.
+outcome.not_signed_yet
+  text: The service reports that you have not signed yet.
+outcome.check_agreement
+  text: The service reports that you have not signed yet. Check the agreement and try again.
+
+# --- The document on the page -----------------------------------------------
+
+reading.title
+  text: Document pages
+reading.previous
+  text: Previous page
+reading.next
+  text: Next page
+# A button that shows what is needed now and then.
+reading.more
+  text: More
+reading.retry
+  text: Retry page
+reading.make_readable
+  text: Make text readable
+reading.whole_page
+  text: Show the whole page
+reading.next_unread
+  text: Next unread page
+reading.page_number
+  text: Page number
+reading.go_to_page
+  text: Go to page
+reading.zoom_out
+  text: Zoom out
+reading.zoom_in
+  text: Zoom in
+reading.fit_width
+  text: Fit to width
+reading.zoom
+  text: {percent}%
+reading.frame
+  text: Scrollable document page
+reading.too_small
+  text: Text too small to read at this zoom
+reading.page_text
+  text: Read page text
+reading.page_text_note
+  text: This text comes from the file and can differ from the picture. If you cannot read the document, ask the sender for a readable version before agreeing.
+reading.no_text
+  text: No selectable text on this page. Ask the sender for a readable version if you cannot read the picture.
+# Short, between two arrows.
+reading.single_page
+  text: 1 page
+reading.page_of
+  text: {page} of {pages}
+# Read out after each page. One of the next two can follow.
+reading.place
+  text: Page {page} of {pages}. {count} unread.
+reading.zoom_first
+  text: Zoom in until the text is readable.
+reading.small_text_below
+  text: Small text is written below the page.
+reading.failed
+  text: Page could not be displayed completely. Check your connection and retry the page or reload. If it still fails, ask the sender for a new PDF.
+reading.loading_page
+  text: Loading page {page}
+# The name of the picture of a page, for people who cannot see it.
+reading.picture
+  text: Document page {page}
+
+# --- Signing ----------------------------------------------------------------
+
+signing.sender
+  text: Sender named on the invitation: {name}
+signing.sign_by
+  text: Sign by {time}. Read every page before signing.
+signing.save_copy
+  text: Save a copy (unsigned PDF)
+signing.next_box
+  text: Next box
+# Said when somebody goes from box to box. {type} is one of the next four, or a question in quotation marks.
+signing.box_place
+  text: Box {number} of {count}, {type}, page {page}
+box.signature
+  text: signature
+box.name
+  text: name
+box.date
+  text: date
+box.initials
+  text: initials
+# What stands in the box can follow, after a colon.
+box.own
+  text: Box {number}, page {page}: {type} (yours)
+box.other
+  text: Box {number}, page {page}: {type} of {name}
+box.drawn
+  text: drawn signature
+signing.will_be_added
+  text: What will be added and recorded
+signing.adds_page
+  text: A signature page will be added at the end.
+signing.all_boxes
+  text: All {count} boxes
+# {count} is how many pages there are, and {pages} names them, for example 1, 3.
+signing.filled_in_by
+  one: {name} filled in {type} on page {pages}: {answer}
+  other: {name} filled in {type} on pages {pages}: {answer}
+signing.you_fill_in
+  text: What you fill in here. The certificate lists it with your name.
+signing.others_fill_in
+  text: Boxes of others that are still empty are filled in when those people sign. The finished PDF shows them.
+signing.printed_date
+  text: Printed signing date: {date}.
+signing.codes
+  text: If the PDF cannot print some letters in a name, those letters appear as codes instead.
+signing.signers
+  text: Signers: {signed} of {count} signed
+# What is known about one person. It follows the name and a colon.
+people.waiting
+  text: waiting for their turn
+people.invited
+  text: signing link available
+people.viewed
+  text: document offered for download
+people.signed
+  text: signed
+people.signed_at
+  text: signed on {time}
+people.signed_typed
+  text: signed; typed signature: {signature} on {time}
+people.signed_drawn
+  text: signed; drawn signature on {time}
+people.declined
+  text: declined
+signing.your_signature
+  text: Your signature
+signing.method
+  text: Signature method
+signing.type_name
+  text: Type your name
+signing.draw
+  text: Draw your signature
+signing.your_name
+  text: Your name
+signing.name_hint
+  text: Use Latin, Greek or Cyrillic letters. If your name cannot be printed, draw your signature.
+signing.draw_hint
+  text: Draw in the white area with your finger or pointer. Draw a continuous mark, not just a tap.
+signing.drawing_area
+  text: Signature drawing area
+signing.draw_larger
+  text: Draw your signature larger.
+signing.drawing_interrupted
+  text: The drawing area changed size or the stroke was interrupted. Your drawing is still here. Start another stroke to continue.
+signing.clear_drawing
+  text: Clear drawing
+signing.certificate_records
+  text: The certificate records the name and email on the invitation, the internet address and browser details reported when you respond (if available), and the times recorded by the service. The service does not check your identity.
+signing.check_date
+  text: Check the printed date
+signing.sign
+  text: Sign document
+signing.decline_title
+  text: Decline to sign
+signing.decline_note
+  text: Declining ends the request for everyone and cannot be undone. Any reason you give goes on the record.
+signing.reason
+  text: Reason (optional)
+signing.confirm_decline
+  text: Confirm decline
+signing.cancel
+  text: Cancel
+signing.decline
+  text: Decline
+signing.sending
+  text: Sending…
+signing.nothing_sent
+  text: Nothing was sent.
+signing.nothing_sent_check
+  text: Nothing was sent. Check what you filled in, as the document shows it now, and sign again.
+signing.document_changed
+  text: The document has changed. Reload it before signing.
+signing.date_changed
+  text: The printed date changed from {before} to {now}. Check the new date and press Sign document again.
+signing.check_date_first
+  text: Check the new printed date before signing.
+signing.cannot_print_name
+  text: Your typed name cannot be printed using the available letters. Draw your signature instead. Your typed name is still here if you switch back.
+signing.confirm_name
+  text: Confirm the different typed name before signing.
+signing.name_refused
+  text: Your typed signature was refused. Type your name in Latin, Greek or Cyrillic letters, or choose to draw it.
+signing.drawing_refused
+  text: Your drawing could not be accepted. Clear it and draw again, or type your name instead.
+signing.ready_sentence
+  text: Ready to sign.
+
+# --- The bar at the bottom: what comes next ---------------------------------
+# A few words each. The next step stands on the bar, and all of them stand above the button, with a full stop after each.
+
+bar.name
+  text: What comes next
+bar.next
+  text: Next
+step.read
+  one: Read {count} page
+  other: Read {count} pages
+step.read_more
+  one: Read {count} more page
+  other: Read {count} more pages
+step.add_signature
+  text: Add your signature
+step.agree
+  text: Tick the box to agree
+step.confirm_name
+  text: Confirm the different typed name
+step.wait_for_page
+  text: Wait for the page to display
+step.check_date
+  text: Check the new printed date
+step.ready
+  text: Ready to sign
+# {question} is what the sender asks, in quotation marks.
+step.tick
+  text: Tick {question}
+step.tick_more
+  text: Tick {question} and {count} more
+step.fill_in
+  text: Fill in {question}
+step.fill_in_more
+  text: Fill in {question} and {count} more
+step.initials
+  text: Fill in your initials
+step.complete_date
+  text: Complete the date for {question}, or empty it
+step.correct
+  text: Correct what you filled in
+step.wait_for_check
+  text: Wait until what you filled in is checked
+
+# --- What signers fill in ---------------------------------------------------
+
+asking.title
+  text: To fill in
+asking.all
+  text: Fill in everything that does not say it can stay empty.
+asking.who_sees
+  text: Before you start: every signer and the sender get the finished PDF and its certificate. Both show what you fill in here, together with your name.
+asking.later_signers
+  text: People who sign after you already see it before they sign. People who sign at the same time as you see it when the document is finished.
+# The quotation marks of your language, around a question or an answer.
+asking.quoted
+  text: “{text}”
+# An amount of money. {symbol} is for example £.
+asking.in_currency
+  text: {question}, in {symbol}
+asking.can_stay_empty
+  text: Can stay empty.
+asking.has_to_be_ticked
+  text: Has to be ticked.
+asking.amount_example
+  text: For example 1250.50.
+asking.up_to
+  text: Up to {count} letters.
+asking.on_pages
+  one: On page {pages}.
+  other: On pages {pages}.
+asking.show
+  text: Show
+# The full name of the button "Show", for people who cannot see where it stands.
+asking.show_on_page
+  text: Show on the page: {question}
+asking.your_initials
+  text: Your initials
+asking.initials_hint
+  text: 1 to 5 letters, typed once.
+asking.check_again
+  text: Check again
+asking.checking
+  text: Checking what will be printed…
+asking.as_printed
+  text: The document shows what will be printed.
+asking.not_checked
+  text: What you filled in could not be checked yet, and it is still here.
+asking.too_long
+  text: {question} can have at most {most} letters. This has {count}.
+asking.printed_as
+  text: Printed as: {text}
+# What somebody else filled in.
+answer.ticked
+  text: ticked
+answer.not_ticked
+  text: not ticked
+answer.empty
+  text: left empty
+
+# What a refusal is about. It stands in front of the refusal, with a colon.
+about.name
+  text: Your name
+about.drawing
+  text: Signature drawing
+about.different_name
+  text: Different name confirmation
+about.agreement
+  text: Agreement
+about.reason
+  text: Reason
+about.printed_date
+  text: Printed date
+about.document
+  text: Document
+about.other_answers
+  text: What others filled in
+
+# --- The page with the signed files -----------------------------------------
+
+files.about
+  text: Signed files for {name}, sender named in the request: {sender}
+files.times
+  text: Completion recorded {completed}. Download by {expires}.
+files.proof_note
+  text: The separate Ed25519 proof shows that the holder of this service’s proof key signed the fingerprints of the exact original document, presented PDF, sealed PDF and certificate together with the completion time recorded by the service. It does not show when or whether the files were sent to anyone.
+files.sealed
+  text: Signed document (PDF)
+files.certificate
+  text: Certificate (PDF)
+files.proof
+  text: Proof (JSON)
+files.size
+  text: {size} KiB
+files.download
+  text: Download {file}
+files.matches
+  text: File matches the recorded hash. Download requested.
+
+# --- Emails -----------------------------------------------------------------
+
+email.invitation_subject
+  text: Sign {title} — named sender: {sender}
+# The message of the sender follows on a line of its own.
+email.invitation
+  text: A signing request for {title} names {sender} as the sender and asks you to sign.
+email.open
+  text: Open the document to sign
+# {subject} is email.invitation_subject.
+email.reminder_subject
+  text: Reminder: {subject}
+email.sign_until
+  text: You can sign it until {time} UTC.
+email.can_decline
+  text: You do not want to sign? You can decline on the same page, then the reminders stop.
+email.outcome_subject
+  text: Signature request update
+email.completed
+  text: The service has recorded all required signatures and prepared the completed files for {title}.
+email.download_by
+  text: Download your signed files using the link below by {time}.
+email.link_expired
+  text: The 90-day download link has expired. Please contact the sender for a copy.
+email.sealed_hash
+  text: Sealed PDF SHA-256: {hash}
+email.certificate_hash
+  text: Certificate SHA-256: {hash}
+email.download
+  text: Download your signed files
+email.declined
+  text: A decline was recorded for {title}. The signing request has ended.
+email.no_pdf
+  text: We could not produce a signed PDF for {title}. The signing request has ended. Please contact the sender named in the request ({sender}) for more information.
+email.cancelled
+  text: The signing request for {title} was cancelled. Please contact the sender named in the request ({sender}) for more information.
+email.expired
+  text: The signing deadline for {title} has passed. The request has expired.

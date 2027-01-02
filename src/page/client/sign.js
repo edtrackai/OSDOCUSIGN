@@ -7,6 +7,10 @@ import { outcomePresentation } from './outcome-view.js';
 import { formIssues,signingIssueLabel } from './form-issues.js';
 import { inputForm, pagesOf } from './sign-inputs.js';
 import { nextBar } from './next-bar.js';
+import { words } from './words.js';
+
+/** What a box is for. For what signers fill in, that is the question in quotation marks. */
+const typeOf=box=>['signature','name','date','initials'].includes(box.type)?words('box.'+box.type):box.type;
 
 export async function signing(call) {
   const terminalKey=scopedKey('signing-result'),uncertainKey=scopedKey('uncertain-actions'),pendingKey=scopedKey('pending-signing-action'),draftKey=scopedKey('signature-draft');
@@ -30,14 +34,14 @@ export async function signing(call) {
     const remembered=readTab(terminalKey),uncertain=outcome.snapshot().length>0;
     if(error.code==='link_invalid'){
       writeTab(draftKey,null);
-      if(remembered||uncertain){screen('Outcome unavailable','The service cannot find the outcome for this link. Ask the sender to confirm what happened.');return;}
-      screen('Document unavailable',errorMessage(error.code));return;
+      if(remembered||uncertain){screen(words('outcome.unavailable'),words('outcome.not_found'));return;}
+      screen(words('page.unavailable'),errorMessage(error.code));return;
     }
-    const note=remembered==='submitSignature'?'This tab previously received confirmation of your signature. ':remembered==='decline'?'This tab previously received confirmation of your decline. ':uncertain?'This tab remembers sending a response. ':'';
-    screen('Checking your outcome',note+'The service cannot be reached to check the current outcome. Trying again.');
+    const note=remembered==='submitSignature'?words('outcome.tab_signed')+' ':remembered==='decline'?words('outcome.tab_declined')+' ':uncertain?words('outcome.tab_sent')+' ':'';
+    screen(words('outcome.checking'),note+words('outcome.no_connection'));
     let timer,checking=false;
     const retry=()=>{if(checking)return;checking=true;clearTimeout(timer);void signing(call).catch(error=>unavailableOutcome(error));};
-    button('Try again',content,retry);timer=setTimeout(retry,4000);
+    button(words('page.try_again'),content,retry);timer=setTimeout(retry,4000);
   }
   let view,bytes;
   try{
@@ -46,7 +50,7 @@ export async function signing(call) {
   try{view=await call('openSigning');bytes=await call('readSigningDocument');}
   catch(error){
     if(error.code==='link_invalid'){
-      try{if(showCurrent(await call('signingOutcome')))return;screen('Not signed yet','The service reports that you have not signed yet. Try opening the document again.');button('Try again',content,()=>void signing(call));return;}catch(outcomeError){unavailableOutcome(outcomeError);return;}
+      try{if(showCurrent(await call('signingOutcome')))return;screen(words('outcome.not_signed'),words('outcome.open_again'));button(words('page.try_again'),content,()=>void signing(call));return;}catch(outcomeError){unavailableOutcome(outcomeError);return;}
     }
     throw error;
   }
@@ -58,12 +62,12 @@ export async function signing(call) {
   const storedDraft=readTab(draftKey);
   const draft=storedDraft?.hash===view.documentSha256?storedDraft:null;
   if(storedDraft&&!draft)writeTab(draftKey,null);
-  screen(view.title,'Sender named on the invitation: '+view.senderName);
-  if(hadAttempt)element('p','The service reports that you have not signed yet.',content).setAttribute('role','status');
+  screen(view.title,words('signing.sender',{name:view.senderName}));
+  if(hadAttempt)element('p',words('outcome.not_signed_yet'),content).setAttribute('role','status');
   if(view.message)element('p',view.message,content).className='sender-message';
-  element('p','Sign by '+printableTime(view.expiresAt)+'. Read every page before signing.',content);
+  element('p',words('signing.sign_by',{time:printableTime(view.expiresAt)}),content);
   function copy(parent) {
-    button('Save a copy (unsigned PDF)',parent,()=>saveBytes(bytes,'unsigned-document.pdf'));
+    button(words('signing.save_copy'),parent,()=>saveBytes(bytes,'unsigned-document.pdf'));
   }
   // The document, and beside it on a wide screen everything that the signer does.
   document.documentElement.classList.add('signing-page');
@@ -83,60 +87,56 @@ export async function signing(call) {
   if(ownFields.length){
     const actions=element('div',undefined,documentView.more);actions.className='actions';
     let index=-1;
-    button('Next box',actions,async()=>{
+    button(words('signing.next_box'),actions,async()=>{
       index=(index+1)%ownFields.length;const field=ownFields[index];
       if(await documentView.reveal(field)){
-        fieldLabel.textContent='Box '+(index+1)+' of '+ownFields.length+', '+field.type+', page '+field.page;
+        fieldLabel.textContent=words('signing.box_place',{number:index+1,count:ownFields.length,type:typeOf(field),page:field.page});
       }
     });
     const fieldLabel=element('span','',actions);fieldLabel.setAttribute('role','status');
   }
   filling.build(steps,documentView,filling.boxes);
   const preview=element('section',undefined,steps);
-  element('h2','What will be added and recorded',preview);
+  element('h2',words('signing.will_be_added'),preview);
   const additions=element('ul',undefined,preview);
-  if(view.addsSignaturePage)element('li','A signature page will be added at the end.',additions);
+  if(view.addsSignaturePage)element('li',words('signing.adds_page'),additions);
   const signatureEntries=[],dateEntries=[];
   let boxList=additions;
   if(displayFields.length>3){
     // Everybody can read the single boxes, and nobody has to scroll past them. What somebody filled in stays in sight.
-    const all=element('details',undefined,element('li',undefined,additions));element('summary','All '+displayFields.length+' boxes',all);
+    const all=element('details',undefined,element('li',undefined,additions));element('summary',words('signing.all_boxes',{count:displayFields.length}),all);
     boxList=element('ul',undefined,all);
     // One line for each answer, however many places it stands in.
     const given=otherFields.filter(field=>(field.filledIn||field.type==='initials')&&field.text!==undefined),same=(one,two)=>['signerName','type','text'].every(name=>one[name]===two[name]);
-    for(const [index,field] of given.entries())if(given.findIndex(each=>same(each,field))===index)element('li',field.signerName+' filled in '+field.type+' on '+pagesOf(given.filter(each=>same(each,field)))+': '+field.text,additions);
+    for(const [index,field] of given.entries())if(given.findIndex(each=>same(each,field))===index)element('li',words('signing.filled_in_by',{name:field.signerName,type:typeOf(field),answer:field.text,...pagesOf(given.filter(each=>same(each,field)))}),additions);
   }
   for(const [i,field] of displayFields.entries()){
-    const owner=field.other?' of '+field.signerName:' (yours)';
     const text=field.text===undefined?'':': '+field.text;
-    const description='Box '+(i+1)+', page '+field.page+': '+field.type+owner+text;
+    const description=words(field.other?'box.other':'box.own',{number:i+1,page:field.page,type:typeOf(field),name:field.signerName})+text;
     const item=element('li',description,boxList);
     if(!field.other&&field.type==='signature')signatureEntries.push({item,description});
-    if(!field.other&&field.type==='date')dateEntries.push({item,index:i,description:'Box '+(i+1)+', page '+field.page+': date (yours)'});
+    if(!field.other&&field.type==='date')dateEntries.push({item,index:i,description:words('box.own',{number:i+1,page:field.page,type:typeOf(field)})});
   }
-  if(filling.boxes.length)element('li','What you fill in here. The certificate lists it with your name.',additions);
-  if(view.otherInputs?.some(input=>input.answer===undefined))element('li','Boxes of others that are still empty are filled in when those people sign. The finished PDF shows them.',additions);
-  const dateLine=element('li','Printed signing date: '+view.printedDate+'.',additions);
-  element('li','If the PDF cannot print some letters in a name, those letters appear as codes instead.',additions);
+  if(filling.boxes.length)element('li',words('signing.you_fill_in'),additions);
+  if(view.otherInputs?.some(input=>input.answer===undefined))element('li',words('signing.others_fill_in'),additions);
+  const dateLine=element('li',words('signing.printed_date',{date:view.printedDate}),additions);
+  element('li',words('signing.codes'),additions);
   const signers=element('details',undefined,preview);
-  element('summary','Signers: '+view.signers.filter(person=>person.status==='signed').length+' of '+view.signers.length+' signed',signers);
+  element('summary',words('signing.signers',{signed:view.signers.filter(person=>person.status==='signed').length,count:view.signers.length}),signers);
   const people=element('ul',undefined,signers);
   for(const person of view.signers){
-    let detail=({waiting:'waiting for their turn',invited:'signing link available',viewed:'document offered for download',signed:'signed',declined:'declined'})[person.status]??person.status;
-    if(person.signature?.method==='typed')detail+='; typed signature: '+person.signature.typedName;
-    if(person.signature?.method==='drawn')detail+='; drawn signature';
-    if(person.signedAt)detail+=' on '+printableTime(person.signedAt);
-    element('li',person.order+'. '+person.name+': '+detail,people);
+    const signed=person.status==='signed'&&person.signedAt&&(person.signature?'signed_'+person.signature.method:'signed_at');
+    element('li',person.order+'. '+person.name+': '+words('people.'+(signed||person.status),{signature:person.signature?.typedName??'',time:person.signedAt?printableTime(person.signedAt):''}),people);
   }
   const form=element('section',undefined,steps);
-  element('h2','Your signature',form);
-  const method=control(form,'Signature method','select');
-  for(const [value,label] of [['typed','Type your name'],['drawn','Draw your signature']]){
+  element('h2',words('signing.your_signature'),form);
+  const method=control(form,words('signing.method'),'select');
+  for(const [value,label] of [['typed',words('signing.type_name')],['drawn',words('signing.draw')]]){
     const option=element('option',label,method);option.value=value;
   }
   const typedPanel=element('div',undefined,form);
-  const typed=control(typedPanel,'Your name');
-  element('p','Use Latin, Greek or Cyrillic letters. If your name cannot be printed, draw your signature.',typedPanel).className='hint';
+  const typed=control(typedPanel,words('signing.your_name'));
+  element('p',words('signing.name_hint'),typedPanel).className='hint';
   const typedIssue=element('p','',typedPanel);typedIssue.id='typed-issue';typed.setAttribute('aria-describedby',typedIssue.id);
   typed.maxLength=200;typed.autocomplete='name';
   method.value=draft?.method==='drawn'?'drawn':'typed';
@@ -148,9 +148,9 @@ export async function signing(call) {
   const differenceIssue=element('p','',typedPanel);differenceIssue.id='difference-issue';difference.setAttribute('aria-describedby',differenceIssue.id);
   let forceDifference=false;
   const drawing=element('div',undefined,form);drawing.hidden=true;
-  element('p','Draw in the white area with your finger or pointer. Draw a continuous mark, not just a tap.',drawing);
+  element('p',words('signing.draw_hint'),drawing);
   const canvas=element('canvas',undefined,drawing);canvas.id='drawing';canvas.width=600;canvas.height=180;
-  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Signature drawing area');
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label',words('signing.drawing_area'));
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.strokeStyle='#466edc';ctx.lineWidth=3;ctx.lineCap='round';
   const imageIssue=element('p','',drawing);imageIssue.id='image-issue';canvas.setAttribute('aria-describedby',imageIssue.id);
   const drawingFeedback=element('p','',drawing);drawingFeedback.setAttribute('role','status');
@@ -180,7 +180,7 @@ export async function signing(call) {
       if(data.length!==width*height*4)return;
       ctx.putImageData(new ImageData(data,width,height),left,top);savedDrawing=saved;
       drawn=drawingMeetsLimits(ctx.getImageData(0,0,canvas.width,canvas.height));
-      drawingFeedback.textContent=drawn?'':'Draw your signature larger.';
+      drawingFeedback.textContent=drawn?'':words('signing.draw_larger');
     }catch{ctx.clearRect(0,0,canvas.width,canvas.height);savedDrawing=null;}
   }
   function saveDraft(){
@@ -202,22 +202,22 @@ export async function signing(call) {
     const position=xy(event,rect);
     ctx.lineTo(...position);ctx.stroke();drawingDirty=true;imageIssue.textContent='';canvas.setAttribute('aria-invalid','false');
     drawn=drawingMeetsLimits(ctx.getImageData(0,0,canvas.width,canvas.height));
-    drawingFeedback.textContent=drawn?'':'Draw your signature larger.';
+    drawingFeedback.textContent=drawn?'':words('signing.draw_larger');
     update();
   });
   function interruptDrawing(){
     if(pointer===null)return;
     const interrupted=pointer;pointer=null;
     if(canvas.hasPointerCapture(interrupted))canvas.releasePointerCapture(interrupted);
-    drawingFeedback.textContent='The drawing area changed size or the stroke was interrupted. Your drawing is still here. Start another stroke to continue.';
+    drawingFeedback.textContent=words('signing.drawing_interrupted');
     saveDraft();
   }
   canvas.addEventListener('pointerup',e=>{if(pointer===e.pointerId){pointer=null;saveDraft();}});
   for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(pointer===e.pointerId)interruptDrawing();});
   window.addEventListener('resize',interruptDrawing);
-  button('Clear drawing',drawing,()=>{if(!busy){ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;pointer=null;drawingDirty=false;savedDrawing=null;drawingFeedback.textContent='';saveDraft();update();}});
+  button(words('signing.clear_drawing'),drawing,()=>{if(!busy){ctx.clearRect(0,0,canvas.width,canvas.height);drawn=false;pointer=null;drawingDirty=false;savedDrawing=null;drawingFeedback.textContent='';saveDraft();update();}});
   // Right above the agreement, so that nobody gets there without passing it.
-  element('p','The certificate records the name and email on the invitation, the internet address and browser details reported when you respond (if available), and the times recorded by the service. The service does not check your identity.',form);
+  element('p',words('signing.certificate_records'),form);
   const consentLabel=element('label',undefined,form);
   const consent=element('input',undefined,consentLabel);consent.type='checkbox';consent.checked=false;
   element('span',view.consent.text,consentLabel);
@@ -227,38 +227,38 @@ export async function signing(call) {
   const actions=element('div',undefined,form);actions.className='actions';
   const run=singleAction();
   let busy=false,finished=false,datePending=false;
-  const dateRetry=button('Check the printed date',form,()=>run(async()=>{if(busy)return;busy=true;update();try{await refreshDate();}finally{busy=false;if(!finished)update();}}));dateRetry.hidden=true;
-  const submit=button('Sign document',actions,()=>{
+  const dateRetry=button(words('signing.check_date'),form,()=>run(async()=>{if(busy)return;busy=true;update();try{await refreshDate();}finally{busy=false;if(!finished)update();}}));dateRetry.hidden=true;
+  const submit=button(words('signing.sign'),actions,()=>{
     if(busy||finished||submit.disabled)return;
     const signature=method.value==='typed'?{method:'typed',typedName:typed.value.trim(),...(difference.checked&&!differenceLabel.hidden?{nameDifferenceAccepted:true}:{})}:{method:'drawn',imagePng:canvas.toDataURL('image/png')};
     return act('submitSignature',{signature,consent:{version:view.consent.version,accepted:true},documentSha256:view.documentSha256,printedDate:view.printedDate,...filling.given(),...(view.earlierAnswersSha256?{earlierAnswersSha256:view.earlierAnswersSha256}:{})},feedback);
   },true);
   submit.setAttribute('aria-describedby',requirements.id);
   const declinePanel=element('section',undefined,steps);declinePanel.hidden=true;
-  element('h2','Decline to sign',declinePanel);
-  element('p','Declining ends the request for everyone and cannot be undone. Any reason you give goes on the record.',declinePanel);
-  const reason=control(declinePanel,'Reason (optional)','textarea');reason.maxLength=500;
+  element('h2',words('signing.decline_title'),declinePanel);
+  element('p',words('signing.decline_note'),declinePanel);
+  const reason=control(declinePanel,words('signing.reason'),'textarea');reason.maxLength=500;
   const declineFeedback=element('p','',declinePanel);declineFeedback.id='decline-issue';declineFeedback.className='transcript';reason.setAttribute('aria-describedby',declineFeedback.id);declineFeedback.setAttribute('role','alert');declineFeedback.tabIndex=-1;
-  const decline=button('Confirm decline',declinePanel,()=>{if(!busy&&!finished)act('decline',{reason:reason.value.trim()},declineFeedback);});
-  const cancel=button('Cancel',declinePanel,()=>{if(!busy){declinePanel.hidden=true;openDecline.focus();}});
-  const openDecline=button('Decline',actions,()=>{if(!busy){declinePanel.hidden=false;reason.focus();}});
+  const decline=button(words('signing.confirm_decline'),declinePanel,()=>{if(!busy&&!finished)act('decline',{reason:reason.value.trim()},declineFeedback);});
+  const cancel=button(words('signing.cancel'),declinePanel,()=>{if(!busy){declinePanel.hidden=true;openDecline.focus();}});
+  const openDecline=button(words('signing.decline'),actions,()=>{if(!busy){declinePanel.hidden=false;reason.focus();}});
   function toSignature(){goTo(method.value==='typed'?typed:method);}
-  const places={Read:()=>documentView.readNext(),Add:toSignature,Tick:()=>goTo(consent)};
+  const places={read:()=>documentView.readNext(),sign:toSignature,agree:()=>goTo(consent)};
   function update(){
     const differs=method.value==='typed'&&Boolean(typed.value.trim())&&(!sameName(typed.value,view.signerName)||forceDifference);
     differenceLabel.hidden=!differs;
     const signed=method.value==='typed'?Boolean(typed.value.trim()):drawn;
-    for(const {item,description} of signatureEntries)item.textContent=description+(method.value==='typed'&&typed.value.trim()?': '+typed.value.trim():method.value==='drawn'&&drawn?': drawn signature':'');
+    for(const {item,description} of signatureEntries)item.textContent=description+(method.value==='typed'&&typed.value.trim()?': '+typed.value.trim():method.value==='drawn'&&drawn?': '+words('box.drawn'):'');
     // One list for the button and for the bar, in the order of the page. Each step knows where it is done.
-    const missing=signingRequirements(remaining,view.pages.length,signed,consent.checked,busy).map(message=>({message,go:places[message.split(' ')[0]]}));
-    const before=(word,...more)=>{const at=missing.findIndex(each=>each.message.startsWith(word));missing.splice(at<0?missing.length:at,0,...more);};
-    if(!busy)before(signed?'Tick the box':'Add',...filling.missing());
-    if(!busy&&differs&&!difference.checked)before('Tick the box',{message:'Confirm the different typed name',go:()=>goTo(difference)});
-    if(!busy&&!pageReady)missing.push({message:'Wait for the page to display',go:()=>documentView.frame.scrollIntoView({block:'nearest'})});
+    const missing=signingRequirements(remaining,view.pages.length,signed,consent.checked,busy).map(each=>({...each,go:places[each.step]}));
+    const before=(step,...more)=>{const at=missing.findIndex(each=>each.step===step);missing.splice(at<0?missing.length:at,0,...more);};
+    if(!busy)before(signed?'agree':'sign',...filling.missing());
+    if(!busy&&differs&&!difference.checked)before('agree',{message:words('step.confirm_name'),go:()=>goTo(difference)});
+    if(!busy&&!pageReady)missing.push({message:words('step.wait_for_page'),go:()=>documentView.frame.scrollIntoView({block:'nearest'})});
     filling.busy(busy);
-    if(datePending)missing.push({message:'Check the new printed date',go:()=>goTo(dateRetry.hidden?submit:dateRetry)});
-    const message=missing.length?missing.map(each=>each.message).join('. ')+'.':'Ready to sign.';
-    bar.show(missing[0]??{message:'Ready to sign',go:()=>goTo(submit)},!missing.length,busy);
+    if(datePending)missing.push({message:words('step.check_date'),go:()=>goTo(dateRetry.hidden?submit:dateRetry)});
+    const message=missing.length?missing.map(each=>each.message).join('. ')+'.':words('signing.ready_sentence');
+    bar.show(missing[0]??{message:words('step.ready'),go:()=>goTo(submit)},!missing.length,busy);
     if(requirements.textContent!==message)requirements.textContent=message;
     // Keep focus on the action while a request is pending.
     submit.disabled=!busy&&missing.length>0;
@@ -277,21 +277,21 @@ export async function signing(call) {
       const result=await call('signingOutcome');
       if(outcomePresentation(result)){closeForm(true);showCurrent(result);copy(content);return;}
       clearOutcome();consent.checked=false;
-      actionFeedback.textContent='The service reports that you have not signed yet. Check the agreement and try again.';actionFeedback.focus();
+      actionFeedback.textContent=words('outcome.check_agreement');actionFeedback.focus();
     }catch(error){closeForm(confirmed||error.code==='link_invalid');unavailableOutcome(error);}
   }
   async function refreshDate(){
     const previous=view.printedDate;datePending=true;dateRetry.hidden=true;
     try{
       const latest=await call('openSigning');
-      if(latest.documentSha256!==view.documentSha256){feedback.textContent='The document has changed. Reload it before signing.';feedback.focus();return;}
-      view=latest;differenceText.textContent=view.nameDifferenceStatement;dateLine.textContent='Printed signing date: '+view.printedDate+'.';
+      if(latest.documentSha256!==view.documentSha256){feedback.textContent=words('signing.document_changed');feedback.focus();return;}
+      view=latest;differenceText.textContent=view.nameDifferenceStatement;dateLine.textContent=words('signing.printed_date',{date:view.printedDate});
       for(const entry of dateEntries){const field=view.fields.find(f=>f.id===displayFields[entry.index].id);if(field){Object.assign(displayFields[entry.index],field);entry.item.textContent=entry.description+': '+field.text;}}
       documentView.overlay();datePending=false;
-      feedback.textContent='The printed date changed from '+previous+' to '+view.printedDate+'. Check the new date and press Sign document again.';feedback.focus();
+      feedback.textContent=words('signing.date_changed',{before:previous,now:view.printedDate});feedback.focus();
     }catch(error){
       if(error.code==='link_invalid'){await reconcileAction(feedback,false);return;}
-      feedback.textContent=errorMessage(error.code)+' Check the new printed date before signing.';dateRetry.hidden=false;feedback.focus();
+      feedback.textContent=errorMessage(error.code)+' '+words('signing.check_date_first');dateRetry.hidden=false;feedback.focus();
     }
   }
   function clearIssues(){for(const [node,control] of [[typedIssue,typed],[differenceIssue,difference],[imageIssue,canvas],[consentIssue,consent]]){node.textContent='';control.setAttribute('aria-invalid','false');}}
@@ -305,10 +305,10 @@ export async function signing(call) {
   }
   function act(name,payload,actionFeedback){
     return run(async()=>{
-      busy=true;clearIssues();update();actionFeedback.textContent='Sending…';
+      busy=true;clearIssues();update();actionFeedback.textContent=words('signing.sending');
       if(name==='submitSignature'){
-        try{if(!await filling.confirm()){consent.checked=false;busy=false;update();actionFeedback.textContent='Nothing was sent. Check what you filled in, as the document shows it now, and sign again.';actionFeedback.focus();return;}}
-        catch(error){busy=false;update();if(error.code==='link_invalid'){await reconcileAction(actionFeedback,false);return;}actionFeedback.textContent='Nothing was sent. '+errorMessage(error.code);actionFeedback.focus();return;}
+        try{if(!await filling.confirm()){consent.checked=false;busy=false;update();actionFeedback.textContent=words('signing.nothing_sent_check');actionFeedback.focus();return;}}
+        catch(error){busy=false;update();if(error.code==='link_invalid'){await reconcileAction(actionFeedback,false);return;}actionFeedback.textContent=words('signing.nothing_sent')+' '+errorMessage(error.code);actionFeedback.focus();return;}
       }
       writeTab(pendingKey,name);
       try{await call(name,payload);writeTab(terminalKey,name);writeTab(uncertainKey,null);writeTab(pendingKey,null);writeTab(draftKey,null);await reconcileAction(actionFeedback,true);}
@@ -319,15 +319,15 @@ export async function signing(call) {
         if(['link_invalid','connection','unknown','internal_error','unavailable','invalid_state'].includes(error.code)){await reconcileAction(actionFeedback,false);return;}
         if(name==='submitSignature'&&payload.signature.method==='typed'&&formIssues(error).some(issue=>issue.path==='signature.typedName'&&issue.message==='Type a name using supported letters without symbols, or draw your signature.')){
           showIssues(error,actionFeedback);method.value='drawn';displayMethod();consent.checked=false;difference.checked=false;saveDraft();
-          drawingFeedback.textContent='Your typed name cannot be printed using the available letters. Draw your signature instead. Your typed name is still here if you switch back.';method.focus();return;
+          drawingFeedback.textContent=words('signing.cannot_print_name');method.focus();return;
         }
         if(showIssues(error,actionFeedback))return;
         if(name==='submitSignature'&&payload.signature.method==='typed'&&error.code==='typed_name_differs'){
-          forceDifference=true;difference.checked=false;actionFeedback.textContent='Confirm the different typed name before signing.';
+          forceDifference=true;difference.checked=false;actionFeedback.textContent=words('signing.confirm_name');
         }else if(name==='submitSignature'&&payload.signature.method==='typed'&&error.code==='invalid_request'){
-          actionFeedback.textContent='Your typed signature was refused. Type your name in Latin, Greek or Cyrillic letters, or choose to draw it.';
+          actionFeedback.textContent=words('signing.name_refused');
         }else if(name==='submitSignature'&&payload.signature.method==='drawn'&&error.code==='invalid_request'){
-          actionFeedback.textContent='Your drawing could not be accepted. Clear it and draw again, or type your name instead.';
+          actionFeedback.textContent=words('signing.drawing_refused');
         }else actionFeedback.textContent=errorMessage(error.code);
         actionFeedback.focus();
       }finally{busy=false;if(!finished)update();}

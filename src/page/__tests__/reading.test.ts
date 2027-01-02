@@ -34,13 +34,13 @@ it('allows navigation and retry only when there is no outstanding render', () =>
 });
 
 it('explains every missing signing requirement and when signing is ready', () => {
-  expect(signingRequirements(3, 3, false, false, false)).toEqual([
+  expect(signingRequirements(3, 3, false, false, false).map(each => each.message)).toEqual([
     'Read 3 pages', 'Add your signature', 'Tick the box to agree',
   ]);
-  expect(signingRequirements(1, 3, true, true, false)).toEqual(['Read 1 more page']);
-  expect(signingRequirements(1, 1, true, true, false)).toEqual(['Read 1 page']);
-  expect(signingRequirements(0, 3, true, true, false)).toEqual([]);
-  expect(signingRequirements(0, 3, true, true, true)).toEqual(['Sending…']);
+  expect(signingRequirements(1, 3, true, true, false).map(each => each.message)).toEqual(['Read 1 more page']);
+  expect(signingRequirements(1, 1, true, true, false).map(each => each.message)).toEqual(['Read 1 page']);
+  expect(signingRequirements(0, 3, true, true, false).map(each => each.message)).toEqual([]);
+  expect(signingRequirements(0, 3, true, true, true).map(each => each.message)).toEqual(['Sending…']);
 });
 
 it('names only an action whose delivery was uncertain', () => {

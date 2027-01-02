@@ -4,6 +4,7 @@ import { percentages, point, sha256 } from './logic.js';
 import { navigationState, readingProgress, pageReadable, readingText, recommendedZoom, zoomLevels, pageRenderBudget } from './reading.js';
 import { isHarmlessPdfWarning } from './pdf-warnings.js';
 import { readTab, writeTab } from './session.js';
+import { words } from './words.js';
 
 /** PDF.js takes ownership of its input. Keep the verified bytes for retry and downloads. */
 export async function verifiedDocument(bytes, expected) {
@@ -110,7 +111,7 @@ function printedLayer(parent,info,items) {
 /** `printed` gives the texts and ticks that somebody filled in. `tapped` gets the box of the signer that was pressed on the page. */
 export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,printed=()=>[],tapped) {
   const section = element('section',undefined,parent);
-  element('h2','Document pages',section);
+  element('h2',words('reading.title'),section);
   let current=1, loading=false, failed=false, selected=null, rendered=false, zoomIndex=0;
   let source, preview, tile, previewScale=0, smallest=null, pending, timer, disposed=false;
   let extractedItems=[],lastTinyText='';
@@ -121,39 +122,39 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
   label.setAttribute('role','status');
   const nav=element('div',undefined,section);nav.className='pager';
   const arrow=(text,name,action)=>{const node=button(text,nav,action);node.setAttribute('aria-label',name);node.hidden=pages.length===1;return node;};
-  const prev=arrow('←','Previous page',()=>navigate('previous',current-1));
+  const prev=arrow('←',words('reading.previous'),()=>navigate('previous',current-1));
   const where=element('span','',nav);where.setAttribute('aria-hidden','true');
-  const next=arrow('→','Next page',()=>navigate('next',current+1));
-  const more=button('More',nav,()=>{rare.hidden=!rare.hidden;more.setAttribute('aria-expanded',String(!rare.hidden));});more.className='more';
+  const next=arrow('→',words('reading.next'),()=>navigate('next',current+1));
+  const more=button(words('reading.more'),nav,()=>{rare.hidden=!rare.hidden;more.setAttribute('aria-expanded',String(!rare.hidden));});more.className='more';
   // Everything that is needed now and then.
   const rare=element('div',undefined,section);rare.className='rare';rare.hidden=!editable;more.setAttribute('aria-expanded',String(editable));
   const note=element('p','',section);note.className='note';note.setAttribute('aria-hidden','true');
   const offers=element('div',undefined,section);offers.className='actions offers';
-  const retry=button('Retry page',offers,()=>navigate('retry',current));
-  const readable=button('Make text readable',offers,()=>{if(rendered&&!loading)resize(recommendedZoom(smallest,fitDensity(),zoomIndex));});
-  const whole=button('Show the whole page',offers,()=>resize(0));
+  const retry=button(words('reading.retry'),offers,()=>navigate('retry',current));
+  const readable=button(words('reading.make_readable'),offers,()=>{if(rendered&&!loading)resize(recommendedZoom(smallest,fitDensity(),zoomIndex));});
+  const whole=button(words('reading.whole_page'),offers,()=>resize(0));
   // A button never disappears while it has the focus.
   for(const node of [retry,readable,whole])node.addEventListener('blur',()=>updateNavigation(node));
   const jumps=element('div',undefined,rare);jumps.className='actions';jumps.hidden=pages.length===1;
-  const unread=button('Next unread page',jumps,()=>{const n=progress.nextUnread(current);if(n!==null)show(n);});
-  const jump=control(jumps,'Page number','input','number');
+  const unread=button(words('reading.next_unread'),jumps,()=>{const n=progress.nextUnread(current);if(n!==null)show(n);});
+  const jump=control(jumps,words('reading.page_number'),'input','number');
   jump.min='1';jump.max=String(pages.length);jump.step='1';jump.value='1';
-  button('Go to page',jumps,()=>show(Number(jump.value)));
+  button(words('reading.go_to_page'),jumps,()=>show(Number(jump.value)));
   jump.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();show(Number(jump.value));}});
   const zoom=element('div',undefined,rare);zoom.className='actions';
-  const smaller=button('Zoom out',zoom,()=>resize(Math.max(0,zoomIndex-1)));
-  const zoomLabel=element('span','Fit to width',zoom);zoomLabel.setAttribute('role','status');
-  const larger=button('Zoom in',zoom,()=>resize(Math.min(zoomLevels.length-1,zoomIndex+1)));
+  const smaller=button(words('reading.zoom_out'),zoom,()=>resize(Math.max(0,zoomIndex-1)));
+  const zoomLabel=element('span',words('reading.fit_width'),zoom);zoomLabel.setAttribute('role','status');
+  const larger=button(words('reading.zoom_in'),zoom,()=>resize(Math.min(zoomLevels.length-1,zoomIndex+1)));
   const frame=element('div',undefined,section);
   frame.className='page-frame';frame.tabIndex=0;
-  frame.setAttribute('role','region');frame.setAttribute('aria-label','Scrollable document page');
+  frame.setAttribute('role','region');frame.setAttribute('aria-label',words('reading.frame'));
   const page=element('div',undefined,frame);page.className='page';
   const tiny=element('div',undefined,section);tiny.hidden=true;tiny.className='small-text';
-  element('h3','Text too small to read at this zoom',tiny);
+  element('h3',words('reading.too_small'),tiny);
   const tinyFull=element('p','',tiny);tinyFull.className='transcript';tinyFull.tabIndex=0;
   const text=element('details',undefined,section);
-  element('summary','Read page text',text);
-  element('p','This text comes from the file and can differ from the picture. If you cannot read the document, ask the sender for a readable version before agreeing.',text);
+  element('summary',words('reading.page_text'),text);
+  element('p',words('reading.page_text_note'),text);
   const transcript=element('p','',text);transcript.className='transcript';
   function persist() { if(progressKey)writeTab(progressKey,progress.snapshot()); }
   function notify() { persist();onPage?.(current,progress.remaining,rendered); }
@@ -161,13 +162,13 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
     const info=pages[current-1];
     page.style.width=zoomLevels[zoomIndex]*100+'%';
     page.style.aspectRatio=info.widthPt+' / '+info.heightPt;
-    zoomLabel.textContent=zoomIndex===0?'Fit to width':zoomLevels[zoomIndex]*100+'%';
+    zoomLabel.textContent=zoomIndex===0?words('reading.fit_width'):words('reading.zoom',{percent:zoomLevels[zoomIndex]*100});
     smaller.setAttribute('aria-disabled',String(zoomIndex===0));
     larger.setAttribute('aria-disabled',String(zoomIndex===zoomLevels.length-1));
   }
   function say(place,hint='') {
     label.textContent=place+hint;
-    where.textContent=pages.length===1?'1 page':current+' of '+pages.length;
+    where.textContent=pages.length===1?words('reading.single_page'):words('reading.page_of',{page:current,pages:pages.length});
     // The button to make the text readable says enough.
     note.textContent=rendered?progress.snapshot().includes(current)?hint:'':place;
   }
@@ -215,7 +216,7 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
   }
   function failure() {
     progress.invalidate();rendered=false;failed=true;
-    say('Page could not be displayed completely. Check your connection and retry the page or reload. If it still fails, ask the sender for a new PDF.');
+    say(words('reading.failed'));
     updateNavigation();notify();
   }
   function cssScale() { return page.getBoundingClientRect().width/pages[current-1].widthPt; }
@@ -234,8 +235,8 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
     const density=cssScale();
     updateReadingText(density);
     if (pageReadable(smallest,density,zoomIndex>0,sharp)) progress.record(current,true);
-    say('Page '+current+' of '+pages.length+'. '+progress.remaining+' unread.',(progress.snapshot().includes(current)?'':' Zoom in until the text is readable.')+
-      (lastTinyText?' Small text is written below the page.':''));
+    say(words('reading.place',{page:current,pages:pages.length,count:progress.remaining}),(progress.snapshot().includes(current)?'':' '+words('reading.zoom_first'))+
+      (lastTinyText?' '+words('reading.small_text_below'):''));
     updateNavigation();notify();
   }
   // Render the visible part at screen density. The bounded preview underneath
@@ -288,7 +289,7 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
     // A new page starts at its beginning, and not where the last one was left.
     if(number!==current)frame.scrollTo(0,0);
     current=number;loading=true;rendered=false;clearTimeout(timer);
-    say('Loading page '+number);updateNavigation();notify();
+    say(words('reading.loading_page',{page:number}));updateNavigation();notify();
     clearCanvas(tile);clearCanvas(preview);tile=preview=undefined;
     source?.cleanup();source=undefined;page.replaceChildren();transcript.textContent='';
     extractedItems=[];smallest=null;lastTinyText='';tiny.hidden=true;tinyFull.textContent='';dimensions();
@@ -301,13 +302,13 @@ export function viewer(parent,pdf,pages,boxes,onPage,editable=false,progressKey,
       const viewport=source.getViewport({scale:previewScale});
       preview=document.createElement('canvas');
       preview.className='page-preview';preview.width=Math.ceil(viewport.width);preview.height=Math.ceil(viewport.height);
-      preview.setAttribute('role','img');preview.setAttribute('aria-label','Document page '+number);
+      preview.setAttribute('role','img');preview.setAttribute('aria-label',words('reading.picture',{page:number}));
       await pdf.render(source,{canvas:preview,viewport,annotationMode:1});
       const extracted=await pdf.text(source);
       if(pdf.incomplete)throw new Error('Incomplete document');
       page.append(preview);
       extractedItems=extracted.items;updateReadingText();budget.record();
-      transcript.textContent=transcriptOf(extracted.items)||'No selectable text on this page. Ask the sender for a readable version if you cannot read the picture.';
+      transcript.textContent=transcriptOf(extracted.items)||words('reading.no_text');
       rendered=true;failed=false;overlay();
       recordRead(previewScale>=cssScale());
     } catch {clearCanvas(preview);preview=undefined;failure();}

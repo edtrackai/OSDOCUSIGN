@@ -7,6 +7,7 @@ import { placement } from './place.js';
 import { files } from './files.js';
 import { captureLink } from './session.js';
 import { showLook } from './look.js';
+import { words } from './words.js';
 
 captureLink(window.location);
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
@@ -38,13 +39,13 @@ let starting=false;
 async function start() {
   if(starting)return;
   starting=true;
-  screen('Loading document', 'Please wait.');
+  screen(words('page.loading'), words('page.wait'));
   try {
     const open = location.pathname.startsWith('/sign/') ? signing : location.pathname.startsWith('/files/') ? files : placement;
     await open(call);
   } catch (error) {
-    screen('Document unavailable', issueMessage(error)||errorMessage(error.code));
-    if (error.code !== 'link_invalid') button('Try again', content, start);
+    screen(words('page.unavailable'), issueMessage(error)||errorMessage(error.code));
+    if (error.code !== 'link_invalid') button(words('page.try_again'), content, start);
   } finally {starting=false;}
 }
 start();

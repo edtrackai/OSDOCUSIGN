@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { contacted, evidenceTime, isCompletionFailed, nextReminder, senderStatement, type ContactRecord } from './evidence-state.js';
+import { sayEnglish } from '../languages/index.js';
 import { lookColours } from '../look/colours.js';
 import { logoCid, mailDiagnostic, MailDeliveryError, type CancellableMailer } from '../mail/index.js';
 import {
@@ -391,7 +392,7 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       return {colours:look?.accentColor?lookColours(look.accentColor):null,logo:png?{png,...look!.logo!}:null};
     });}catch(error){logger.warn('look_unavailable',{requestId:r.request.id,error});return {colours:null,logo:null};}
   };
-  const mail = async(r:StoredRequest,s:Signer,messageId:string,subject:string,text:string,url?:string,linkLabel='Open the document to sign',signal?:AbortSignal,tries=1) => {
+  const mail = async(r:StoredRequest,s:Signer,messageId:string,subject:string,text:string,url?:string,linkLabel=sayEnglish('email.open'),signal?:AbortSignal,tries=1) => {
     const {colours,logo:own}=await lookOf(r);
     // The picture may be why the first try failed, also when the server only said "later" or hung up. The email matters more.
     // A logo never stands alone either, also when the stored name has nothing in it that can be seen.
@@ -422,8 +423,8 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
     const characters=Array.from(text);
     return characters.length>max ? characters.slice(0,max-1).join('')+'…' : text;
   };
-  const invitationSubject=(r:StoredRequest)=>`Sign ${short(r.request.title,45)} — named sender: ${short(r.request.senderName,40)}`;
-  const invitationText=(r:StoredRequest)=>`A signing request for ${r.request.title} names ${r.request.senderName} as the sender and asks you to sign.\n${r.request.message??''}`;
+  const invitationSubject=(r:StoredRequest)=>sayEnglish('email.invitation_subject',{title:short(r.request.title,45),sender:short(r.request.senderName,40)});
+  const invitationText=(r:StoredRequest)=>sayEnglish('email.invitation',{title:r.request.title,sender:r.request.senderName})+'\n'+(r.request.message??'');
   const spokenTime=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const codedValues=(values:Values={}):SignatureRequest['warnings']=>Object.entries(values).flatMap(([blank,value])=>{
     const printed=value.split('\n').map(pdf.formatValue).join('\n');
@@ -974,8 +975,8 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
       if(!due)return;
       const {r,s}=due;
       try{
-        await mail(r,s,`${r.request.id}.${s.id}.${j.linkGeneration}.r${j.number}`,'Reminder: '+invitationSubject(r),
-          invitationText(r).trimEnd()+`\nYou can sign it until ${spokenTime.format(new Date(r.request.expiresAt!))} UTC.\nYou do not want to sign? You can decline on the same page, then the reminders stop.`,
+        await mail(r,s,`${r.request.id}.${s.id}.${j.linkGeneration}.r${j.number}`,sayEnglish('email.reminder_subject',{subject:invitationSubject(r)}),
+          invitationText(r).trimEnd()+'\n'+sayEnglish('email.sign_until',{time:spokenTime.format(new Date(r.request.expiresAt!))})+'\n'+sayEnglish('email.can_decline'),
           // Each try has a job of its own. After one that failed, the logo stays out of all later reminders to this person.
           pageUrl(baseUrl,'sign',r.request.id,token(r,s.id,j.linkGeneration)),undefined,signal,secret(r,s).reminder!.tries-secret(r,s).reminder!.sent);
       }catch(error){
@@ -1011,19 +1012,12 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         const title=r.request.title;
         const ending=r.request.status==='voided'?(await tx.listEvidence(r.request.id)).findLast(e=>e.type==='voided'):undefined;
         const failedSealing=isCompletionFailed(r.request,ending);
-        const wording={
-          completed:`The service has recorded all required signatures and prepared the completed files for ${title}.`,
-          declined:`A decline was recorded for ${title}. The signing request has ended.`,
-          voided:failedSealing?
-            `We could not produce a signed PDF for ${title}. The signing request has ended. Please contact the sender named in the request (${r.request.senderName}) for more information.`:
-            `The signing request for ${title} was cancelled. Please contact the sender named in the request (${r.request.senderName}) for more information.`,
-          expired:`The signing deadline for ${title} has passed. The request has expired.`,
-        };
+        const wording={completed:'email.completed',declined:'email.declined',voided:failedSealing?'email.no_pdf':'email.cancelled',expired:'email.expired'};
         const status=r.request.status;
         if(status==='draft'||status==='in_progress'||status==='completing')return null;
         const messageId=outcomeId(r,s);
         if(secret(r,s).outcomeMessageId===messageId)return null;
-        return {r,s,text:wording[status],messageId};
+        return {r,s,text:sayEnglish(wording[status],{title,sender:r.request.senderName}),messageId};
       });
       if(outcome){
         const {text,messageId}=outcome;
@@ -1043,9 +1037,9 @@ export function createSigningService({store,blobs,pdf,mailer,clock,ids,logger,li
         const linkAvailable=completed&&sec.filesTokenExpiresAt!>now();
         const url=linkAvailable&&matches(sec.filesTokenHash,filesToken(r,s))?pageUrl(baseUrl,'files',r.request.id,filesToken(r,s)):undefined;
         if(linkAvailable&&!url)throw new EsignError('unavailable');
-        const body=completed?text+' '+(linkAvailable?'Download your signed files using the link below by '+sec.filesTokenExpiresAt+'.':'The 90-day download link has expired. Please contact the sender for a copy.')+
-          `\nSealed PDF SHA-256: ${r.request.hashes.sealed}\nCertificate SHA-256: ${r.request.hashes.certificate}`:text;
-        await mail(r,s,messageId,'Signature request update',body,url,'Download your signed files',signal,tries);
+        const body=completed?text+' '+(linkAvailable?sayEnglish('email.download_by',{time:sec.filesTokenExpiresAt!}):sayEnglish('email.link_expired'))+
+          '\n'+sayEnglish('email.sealed_hash',{hash:r.request.hashes.sealed!})+'\n'+sayEnglish('email.certificate_hash',{hash:r.request.hashes.certificate!}):text;
+        await mail(r,s,messageId,sayEnglish('email.outcome_subject'),body,url,sayEnglish('email.download'),signal,tries);
         await store.forAccount(j.accountId,async tx=>{
           const current=await tx.lockRequest(j.requestId);
           const signer=current?.request.signers.find(person=>person.id===j.signerId);
